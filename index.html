@@ -1,0 +1,3616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPaw — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage: #3D6B4F;
+  --sage-mid: #5A8F6E;
+  --sage-light: #C8DDD0;
+  --sage-pale: #EEF5F1;
+  --cream: #FAF8F4;
+  --warm: #F2EDE4;
+  --bark: #2A2118;
+  --bark2: #5C4F3D;
+  --bark3: #9C8E7E;
+  --bark4: #C8BFB2;
+  --border: #E8E2D9;
+  --amber: #C4782A;
+  --amber-light: #FDF0E0;
+  --red: #B33A3A;
+  --red-light: #FDEAEA;
+  --blue: #2B5FA6;
+  --blue-light: #E8F0FB;
+  --r: 14px;
+  --r-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: #1A1512;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 20px 20px;
+}
+
+/* ── DEVICE SHELL ─────────────────────────────────── */
+.device-wrap {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.device {
+  width: 390px;
+  height: 780px;
+  background: var(--cream);
+  border-radius: 40px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06), inset 0 0 0 1px rgba(0,0,0,0.15);
+  flex-shrink: 0;
+}
+
+.device-label {
+  text-align: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 14px;
+}
+
+/* status bar */
+.status-bar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bark);
+}
+
+.status-icons { display: flex; gap: 5px; align-items: center; }
+
+/* ── SCREENS ──────────────────────────────────────── */
+.screen {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  overflow: hidden;
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── BOTTOM NAV ───────────────────────────────────── */
+.bottom-nav {
+  height: 72px;
+  background: var(--cream);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px 8px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background 0.15s;
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+.nav-btn:hover { background: var(--warm); }
+.nav-btn.active .nav-icon { color: var(--sage); }
+.nav-btn.active .nav-label-text { color: var(--sage); font-weight: 600; }
+
+.nav-icon { font-size: 22px; color: var(--bark3); transition: color 0.15s; }
+.nav-label-text { font-size: 10px; color: var(--bark3); font-weight: 500; transition: color 0.15s; }
+
+/* ── SCROLLABLE BODY ─────────────────────────────── */
+.screen-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen-body::-webkit-scrollbar { display: none; }
+
+/* ── TOPBAR ──────────────────────────────────────── */
+.topbar {
+  padding: 8px 20px 16px;
+  flex-shrink: 0;
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--bark);
+  letter-spacing: -0.5px;
+}
+
+.logo-text span { color: var(--sage); }
+
+.avatar-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--sage);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+.greeting {
+  font-size: 13px;
+  color: var(--bark3);
+  margin-top: 4px;
+}
+
+/* ── CARDS ───────────────────────────────────────── */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.card-pad { padding: 16px; }
+
+/* ── STAT ROW ────────────────────────────────────── */
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 20px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+
+.stat-n {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--bark);
+  line-height: 1;
+}
+
+.stat-l { font-size: 12px; color: var(--bark3); margin-top: 4px; }
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 6px;
+}
+
+.pill-green { background: var(--sage-pale); color: var(--sage); }
+.pill-amber { background: var(--amber-light); color: var(--amber); }
+.pill-red { background: var(--red-light); color: var(--red); }
+.pill-blue { background: var(--blue-light); color: var(--blue); }
+
+/* ── SECTION HEADER ─────────────────────────────── */
+.section-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bark);
+  letter-spacing: -0.2px;
+}
+
+.see-all {
+  font-size: 12px;
+  color: var(--sage);
+  font-weight: 600;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+/* ── DOG CARDS ───────────────────────────────────── */
+.dogs-scroll {
+  display: flex;
+  gap: 12px;
+  padding: 0 20px 4px;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.dogs-scroll::-webkit-scrollbar { display: none; }
+
+.dog-chip {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 88px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.dog-chip:hover, .dog-chip.active { border-color: var(--sage-mid); background: var(--sage-pale); }
+.dog-chip.checked-in { border-color: var(--sage-mid); }
+
+.dog-chip-emoji { font-size: 28px; }
+.dog-chip-name { font-size: 12px; font-weight: 600; color: var(--bark); }
+.dog-chip-status { font-size: 10px; color: var(--bark3); }
+
+.status-dot-sm {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  position: absolute;
+  top: 10px; right: 10px;
+}
+
+.dot-in { background: var(--sage-mid); }
+.dot-pending { background: var(--amber); }
+.dot-out { background: var(--bark4); }
+
+/* ── LIST ITEMS ──────────────────────────────────── */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { background: var(--warm); }
+
+.list-avatar {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: var(--warm);
+  flex-shrink: 0;
+}
+
+.list-info { flex: 1; min-width: 0; }
+.list-name { font-size: 14px; font-weight: 600; color: var(--bark); margin-bottom: 2px; }
+.list-sub { font-size: 12px; color: var(--bark3); }
+.list-right { text-align: right; flex-shrink: 0; }
+.list-value { font-size: 13px; font-weight: 600; color: var(--bark); }
+.list-time { font-size: 11px; color: var(--bark3); margin-top: 2px; }
+
+/* ── BUTTONS ─────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+.btn-primary { background: var(--sage); color: #fff; }
+.btn-primary:hover { background: #2F5940; }
+.btn-secondary { background: var(--warm); color: var(--bark); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 8px 14px; font-size: 12px; }
+.btn-danger { background: var(--red-light); color: var(--red); }
+
+/* ── CHECK-IN SCREEN ─────────────────────────────── */
+.checkin-hero {
+  background: var(--sage);
+  padding: 20px;
+  margin: 0 20px 20px;
+  border-radius: var(--r);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkin-hero-left {}
+.checkin-hero-n {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.checkin-hero-l { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+.checkin-hero-icon { font-size: 48px; opacity: 0.4; }
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.roster-item:hover { background: var(--warm); }
+.roster-item:last-child { border-bottom: none; }
+
+.roster-emoji { font-size: 28px; width: 44px; height: 44px; background: var(--warm); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.roster-info { flex: 1; }
+.roster-name { font-size: 15px; font-weight: 600; color: var(--bark); }
+.roster-breed { font-size: 12px; color: var(--bark3); margin-top: 1px; }
+
+.roster-action {
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.15s;
+}
+
+.action-checkin { background: var(--sage-pale); color: var(--sage); }
+.action-checkout { background: var(--red-light); color: var(--red); }
+.action-done { background: var(--warm); color: var(--bark3); }
+
+/* ── PROFILE PANEL ───────────────────────────────── */
+.panel {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  z-index: 50;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel.open { transform: translateY(0); }
+
+.panel-drag {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 0;
+  flex-shrink: 0;
+}
+
+.panel-header {
+  padding: 12px 20px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bark);
+}
+
+.close-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--warm);
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bark2);
+}
+
+.panel-body { flex: 1; overflow-y: auto; padding: 0 20px 20px; }
+.panel-body::-webkit-scrollbar { display: none; }
+
+.pet-hero-card {
+  background: var(--sage);
+  border-radius: var(--r);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  color: #fff;
+}
+
+.pet-hero-emoji { font-size: 48px; }
+.pet-hero-name { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+.pet-hero-sub { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+
+.info-block {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.info-block-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--bark3);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.info-row-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.info-row-item:last-child { border-bottom: none; }
+.info-key { color: var(--bark3); }
+.info-val { font-weight: 600; color: var(--bark); }
+
+.vax-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.vax-row:last-child { border-bottom: none; }
+.vax-name { font-size: 13px; font-weight: 600; color: var(--bark); }
+.vax-exp { font-size: 11px; color: var(--bark3); margin-top: 1px; }
+
+/* ── BOOKING CALENDAR ────────────────────────────── */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  margin-bottom: 14px;
+}
+
+.month-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bark);
+}
+
+.month-arrow {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--bark2);
+}
+
+.week-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0 20px;
+  margin-bottom: 8px;
+}
+
+.week-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bark3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 0 20px;
+  margin-bottom: 20px;
+}
+
+.cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--bark2);
+  position: relative;
+  gap: 2px;
+  transition: background 0.12s;
+}
+
+.cal-cell:hover { background: var(--warm); }
+.cal-cell.today { background: var(--sage); color: #fff; font-weight: 700; }
+.cal-cell.selected { background: var(--sage-pale); border: 1.5px solid var(--sage-mid); color: var(--sage); font-weight: 700; }
+.cal-cell.other { color: var(--bark4); }
+.cal-cell.full { background: var(--red-light); color: var(--red); }
+
+.cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--sage-mid); }
+.cal-cell.today .cal-dot { background: rgba(255,255,255,0.6); }
+.cal-cell.full .cal-dot { background: var(--red); }
+
+/* ── BOOKINGS LIST ───────────────────────────────── */
+.booking-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin: 0 20px 10px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.booking-card:hover { border-color: var(--sage-mid); }
+
+.booking-time-block {
+  background: var(--warm);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  min-width: 52px;
+  flex-shrink: 0;
+}
+
+.booking-time-n { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--bark); }
+.booking-time-l { font-size: 10px; color: var(--bark3); margin-top: 1px; }
+.booking-dog { font-size: 14px; font-weight: 600; color: var(--bark); }
+.booking-owner { font-size: 12px; color: var(--bark3); margin-top: 2px; }
+
+/* ── PAYMENTS ────────────────────────────────────── */
+.balance-card {
+  margin: 0 20px 20px;
+  background: var(--bark);
+  border-radius: var(--r);
+  padding: 24px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.balance-card::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+
+.balance-card::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; right: 20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.03);
+}
+
+.balance-label { font-size: 12px; opacity: 0.5; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.balance-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.balance-sub { font-size: 12px; opacity: 0.5; margin-top: 6px; }
+.balance-tag {
+  display: inline-block;
+  background: var(--sage);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-top: 14px;
+}
+
+.invoice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.invoice-row:hover { background: var(--warm); }
+.invoice-row:last-child { border-bottom: none; }
+.invoice-desc { font-size: 13px; font-weight: 600; color: var(--bark); }
+.invoice-date { font-size: 11px; color: var(--bark3); margin-top: 2px; }
+.invoice-amount { font-size: 14px; font-weight: 700; color: var(--bark); }
+
+/* ── OWNER PORTAL ────────────────────────────────── */
+.owner-hero {
+  background: linear-gradient(135deg, var(--sage) 0%, #2A5040 100%);
+  padding: 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.owner-hero::before {
+  content: '🐾';
+  position: absolute;
+  font-size: 80px;
+  right: -10px;
+  top: -10px;
+  opacity: 0.12;
+}
+
+.owner-greeting { font-size: 13px; opacity: 0.7; margin-bottom: 4px; }
+.owner-name { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+.owner-sub { font-size: 12px; opacity: 0.6; margin-top: 4px; }
+
+.next-visit-card {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--r-sm);
+  padding: 14px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.next-visit-emoji { font-size: 32px; }
+.next-visit-label { font-size: 11px; opacity: 0.65; margin-bottom: 3px; }
+.next-visit-date { font-size: 15px; font-weight: 600; }
+.next-visit-type { font-size: 12px; opacity: 0.7; margin-top: 1px; }
+
+.my-dogs-scroll {
+  display: flex;
+  gap: 10px;
+  padding: 0 20px 4px;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.my-dogs-scroll::-webkit-scrollbar { display: none; }
+
+.my-dog-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 110px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.my-dog-card:hover { border-color: var(--sage-mid); background: var(--sage-pale); }
+.my-dog-emoji { font-size: 36px; }
+.my-dog-name { font-size: 14px; font-weight: 600; color: var(--bark); }
+.my-dog-breed { font-size: 11px; color: var(--bark3); text-align: center; }
+
+.book-cta {
+  margin: 0 20px 20px;
+  background: var(--sage);
+  border-radius: var(--r);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.book-cta:hover { background: #2F5940; }
+.book-cta-left {}
+.book-cta-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: #fff; }
+.book-cta-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+.book-cta-arrow { font-size: 24px; color: rgba(255,255,255,0.6); }
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-item:last-child { border-bottom: none; }
+
+.activity-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.activity-title { font-size: 13px; font-weight: 600; color: var(--bark); }
+.activity-sub { font-size: 12px; color: var(--bark3); margin-top: 2px; }
+.activity-time { font-size: 11px; color: var(--bark3); flex-shrink: 0; }
+
+/* ── BOOKING FLOW ────────────────────────────────── */
+.booking-flow-header {
+  padding: 0 20px 16px;
+}
+
+.flow-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--bark);
+  margin-bottom: 4px;
+}
+
+.flow-sub { font-size: 13px; color: var(--bark3); }
+
+.service-option {
+  margin: 0 20px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+}
+
+.service-option:hover { border-color: var(--sage-mid); }
+.service-option.selected { border-color: var(--sage); background: var(--sage-pale); }
+
+.service-emoji { font-size: 28px; }
+.service-name { font-size: 14px; font-weight: 600; color: var(--bark); }
+.service-desc { font-size: 12px; color: var(--bark3); margin-top: 2px; }
+.service-price { font-size: 15px; font-weight: 700; color: var(--sage); margin-left: auto; }
+.service-check { font-size: 18px; color: var(--sage); margin-left: 4px; }
+
+.confirm-card {
+  margin: 0 20px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.confirm-top {
+  background: var(--sage-pale);
+  padding: 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--sage-light);
+}
+
+.confirm-icon { font-size: 40px; margin-bottom: 8px; }
+.confirm-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--sage); }
+.confirm-sub { font-size: 13px; color: var(--bark3); margin-top: 4px; }
+
+/* ── TOAST ───────────────────────────────────────── */
+.toast {
+  position: absolute;
+  bottom: 84px;
+  left: 20px; right: 20px;
+  background: var(--bark);
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 200;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.2s;
+  pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── SWITCHER ────────────────────────────────────── */
+.mode-switcher {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.mode-btn {
+  padding: 10px 24px;
+  border-radius: 30px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.mode-btn.active { background: var(--sage); color: #fff; border-color: var(--sage); }
+.mode-btn.inactive { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); border-color: rgba(255,255,255,0.1); }
+.mode-btn.inactive:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.8); }
+
+.sep {
+  height: 1px;
+  background: var(--border);
+  margin: 0 20px 16px;
+}
+
+/* ── ALERTS WIDGET (dashboard) ───────────────────── */
+.alerts-widget {
+  margin: 0 20px 16px;
+  background: #fff;
+  border: 1.5px solid #E8A5A5;
+  border-radius: var(--r);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 2px 8px rgba(179,58,58,0.08);
+}
+.alerts-widget:hover { border-color: var(--red); background: #FFFAFA; }
+.alerts-widget-left { display: flex; align-items: center; gap: 12px; }
+.alerts-widget-icon { font-size: 24px; }
+.alerts-widget-title { font-size: 14px; font-weight: 600; color: var(--bark); margin-bottom: 6px; }
+.alerts-widget-chips { display: flex; gap: 6px; }
+.aw-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.aw-chip-red { background: var(--red-light); color: var(--red); }
+.aw-chip-amber { background: var(--amber-light); color: var(--amber); }
+.alerts-widget-arrow { font-size: 22px; color: var(--bark3); font-weight: 300; }
+
+/* ── SEND EMAIL PILL ─────────────────────────────── */
+.email-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--sage);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  border: none;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: background 0.15s;
+  margin-top: 8px;
+}
+.email-pill:hover { background: #2F5940; }
+.email-pill-amber {
+  background: var(--amber);
+}
+.email-pill-amber:hover { background: #A8661F; }
+.email-pill-red {
+  background: var(--red);
+}
+.email-pill-red:hover { background: #962E2E; }
+
+/* ── ALERT CARD (alerts screen) ──────────────────── */
+.alert-card {
+  margin: 0 20px 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.alert-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 10px;
+}
+.alert-card-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+.alert-card-title { font-size: 14px; font-weight: 600; color: var(--bark); margin-bottom: 3px; }
+.alert-card-sub { font-size: 12px; color: var(--bark2); line-height: 1.45; }
+.alert-card-footer {
+  padding: 10px 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  background: var(--cream);
+}
+.alert-card.border-red { border-color: #E8A5A5; }
+.alert-card.border-amber { border-color: #F0C887; }
+.alert-card.border-blue { border-color: #9DC0F0; }
+
+/* ── ALERT CARD ─────────────────────────────────── */
+.alert-banner {
+  margin: 0 20px 12px;
+  border-radius: var(--r);
+  padding: 13px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  border: 1.5px solid transparent;
+}
+.alert-banner:hover { opacity: 0.85; }
+.alert-banner.alert-amber { background: var(--amber-light); border-color: #F0C887; }
+.alert-banner.alert-red { background: var(--red-light); border-color: #E8A5A5; }
+.alert-banner.alert-blue { background: var(--blue-light); border-color: #9DC0F0; }
+
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; min-width: 0; }
+.alert-title { font-size: 13px; font-weight: 600; color: var(--bark); margin-bottom: 2px; }
+.alert-sub { font-size: 12px; color: var(--bark2); line-height: 1.4; }
+.alert-action { font-size: 11px; font-weight: 600; margin-top: 6px; }
+.alert-amber .alert-action { color: var(--amber); }
+.alert-red .alert-action { color: var(--red); }
+.alert-blue .alert-action { color: var(--blue); }
+.alert-dismiss { font-size: 14px; color: var(--bark3); flex-shrink: 0; cursor: pointer; padding: 2px; }
+
+/* ── ALERTS SCREEN ───────────────────────────────── */
+.alerts-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 32px; text-align: center; color: var(--bark3);
+}
+.alerts-empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.alerts-empty-title { font-size: 15px; font-weight: 600; color: var(--bark2); margin-bottom: 6px; }
+.alerts-empty-sub { font-size: 13px; line-height: 1.5; }
+
+/* ── PACKAGE PROGRESS ────────────────────────────── */
+.pkg-bar-wrap { margin-top: 10px; }
+.pkg-bar-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--bark3); margin-bottom: 5px; }
+.pkg-bar-track { height: 7px; background: var(--warm); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.pkg-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+.pkg-fill-ok { background: var(--sage-mid); }
+.pkg-fill-warn { background: var(--amber); }
+.pkg-fill-critical { background: var(--red); }
+
+/* ── OWNER PKG BANNER ────────────────────────────── */
+.owner-pkg-banner {
+  margin: 0 20px 16px;
+  background: linear-gradient(135deg, #7B3A1A 0%, #C4782A 100%);
+  border-radius: var(--r);
+  padding: 16px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.owner-pkg-banner:hover { opacity: 0.92; }
+.owner-pkg-icon { font-size: 32px; flex-shrink: 0; }
+.owner-pkg-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.owner-pkg-sub { font-size: 12px; opacity: 0.75; }
+.owner-pkg-cta { margin-left: auto; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; flex-shrink: 0; }
+
+/* ── NAV BADGE ───────────────────────────────────── */
+.nav-badge {
+  position: absolute;
+  top: 4px; right: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-btn { position: relative; }
+
+/* ── REPORT CARD ─────────────────────────────────── */
+.report-card-item {
+  margin: 0 20px 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.report-card-item:hover { border-color: var(--sage-mid); }
+
+.report-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.report-emoji { font-size: 28px; }
+.report-dog-name { font-size: 15px; font-weight: 600; color: var(--bark); }
+.report-date { font-size: 12px; color: var(--bark3); }
+.report-mood {
+  margin-left: auto;
+  font-size: 22px;
+}
+
+.report-body { padding: 12px 16px; font-size: 13px; color: var(--bark2); line-height: 1.5; }
+
+.report-photos {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 14px;
+  overflow-x: auto;
+}
+
+.report-photo {
+  width: 60px; height: 60px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+
+/* ── TEAM SCREEN ─────────────────────────────────── */
+.team-hero {
+  margin: 0 20px 16px;
+  background: var(--bark);
+  border-radius: var(--r);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+}
+.team-hero-left {}
+.team-hero-n { font-family: 'Instrument Sans', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; }
+.team-hero-l { font-size: 13px; opacity: 0.55; margin-top: 4px; }
+.team-hero-ratio {
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: center;
+}
+.team-hero-ratio-n { font-family: 'Instrument Sans', sans-serif; font-size: 18px; font-weight: 600; }
+.team-hero-ratio-l { font-size: 10px; opacity: 0.5; margin-top: 2px; }
+
+.staff-card {
+  margin: 0 20px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.staff-card:hover { border-color: var(--sage-mid); }
+.staff-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.staff-avatar {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  font-family: 'Syne', sans-serif;
+}
+.staff-name { font-size: 15px; font-weight: 600; color: var(--bark); margin-bottom: 2px; }
+.staff-role { font-size: 12px; color: var(--bark3); }
+.staff-meta { margin-left: auto; text-align: right; }
+.staff-shift { font-size: 12px; font-weight: 600; color: var(--bark2); }
+.staff-status { font-size: 11px; color: var(--bark3); margin-top: 2px; }
+.staff-card-footer {
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+  background: var(--cream);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.staff-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--warm);
+  color: var(--bark2);
+  border: 1px solid var(--border);
+}
+.off-card {
+  margin: 0 20px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0.55;
+}
+.off-avatar {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--warm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: var(--bark3);
+  font-family: 'Syne', sans-serif;
+  flex-shrink: 0;
+}
+.off-name { font-size: 13px; font-weight: 600; color: var(--bark2); }
+.off-reason { font-size: 11px; color: var(--bark3); margin-top: 1px; }
+
+/* ── NOTIFICATIONS SCREEN ────────────────────────── */
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+.notif-item:hover { background: var(--warm); }
+.notif-item.unread { background: var(--sage-pale); }
+.notif-item.unread::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 50%;
+  transform: translateY(-50%);
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+.notif-icon-wrap {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.notif-title { font-size: 13px; font-weight: 600; color: var(--bark); margin-bottom: 2px; }
+.notif-sub { font-size: 12px; color: var(--bark2); line-height: 1.45; }
+.notif-time { font-size: 11px; color: var(--bark3); flex-shrink: 0; margin-top: 1px; }
+.notif-section-label {
+  padding: 10px 20px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--bark3);
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── SERVICES & PRICING SCREEN ───────────────────── */
+.service-card {
+  margin: 0 20px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.service-card-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.service-card-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.service-card-name { font-size: 14px; font-weight: 600; color: var(--bark); margin-bottom: 2px; }
+.service-card-desc { font-size: 12px; color: var(--bark3); }
+.service-card-price {
+  margin-left: auto;
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sage);
+  flex-shrink: 0;
+}
+.service-card-footer {
+  border-top: 1px solid var(--border);
+  background: var(--cream);
+  padding: 9px 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.edit-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--bark2);
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.12s;
+}
+.edit-pill:hover { background: var(--warm); border-color: var(--bark3); }
+.edit-pill-primary {
+  background: var(--sage-pale);
+  border-color: var(--sage-light);
+  color: var(--sage);
+}
+.edit-pill-primary:hover { background: var(--sage-light); }
+.add-service-btn {
+  margin: 4px 20px 20px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bark3);
+  background: none;
+  width: calc(100% - 40px);
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.15s;
+}
+.add-service-btn:hover { border-color: var(--sage-mid); color: var(--sage); background: var(--sage-pale); }
+
+.capacity-setting {
+  margin: 0 20px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cap-label-group {}
+.cap-setting-title { font-size: 14px; font-weight: 600; color: var(--bark); margin-bottom: 2px; }
+.cap-setting-sub { font-size: 12px; color: var(--bark3); }
+.cap-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cap-step-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--warm);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bark);
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.12s;
+}
+.cap-step-btn:hover { background: var(--sage-pale); border-color: var(--sage-mid); }
+.cap-step-val {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--bark);
+  min-width: 28px;
+  text-align: center;
+}
+
+/* ── ROLE SWITCHER ───────────────────────────────── */
+.role-switcher {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: rgba(26, 21, 18, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 30px;
+  padding: 5px;
+  display: flex;
+  gap: 2px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.role-btn {
+  padding: 8px 22px;
+  border-radius: 24px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  color: rgba(255,255,255,0.45);
+  background: none;
+}
+.role-btn.active {
+  background: var(--sage);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(61,107,79,0.4);
+}
+.role-btn:not(.active):hover { color: rgba(255,255,255,0.75); }
+
+/* ── SINGLE DEVICE MODE ──────────────────────────── */
+.device-wrap.single-mode {
+  gap: 0;
+}
+.device-col-hidden {
+  display: none;
+}
+.device-col-visible-override {
+  display: flex;
+}
+.device-col {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+}
+.device-col.visible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── ADMIN VIEW ──────────────────────────────────── */
+.device-col.admin-col { display: none; }
+.device-col.admin-col.visible { display: flex; }
+
+.admin-screen {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-topbar {
+  background: var(--bark);
+  padding: 0 20px 16px;
+  flex-shrink: 0;
+}
+
+.admin-topbar .status-bar { color: rgba(255,255,255,0.7); }
+
+.admin-logo {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+.admin-logo span { color: var(--sage-mid); }
+.admin-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+/* KPI CARDS */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px 20px 0;
+  margin-bottom: 4px;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.kpi-card:hover { border-color: var(--sage-mid); }
+.kpi-card.kpi-wide {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.kpi-label { font-size: 11px; color: var(--bark3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.kpi-value {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--bark);
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+.kpi-value.kpi-green { color: var(--sage); }
+.kpi-value.kpi-amber { color: var(--amber); }
+
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 7px;
+}
+.delta-up { background: var(--sage-pale); color: var(--sage); }
+.delta-down { background: var(--red-light); color: var(--red); }
+.delta-neutral { background: var(--warm); color: var(--bark3); }
+
+/* REVENUE CHART */
+.chart-card {
+  margin: 12px 20px 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+}
+.chart-title { font-size: 13px; font-weight: 600; color: var(--bark); margin-bottom: 4px; }
+.chart-sub { font-size: 11px; color: var(--bark3); margin-bottom: 14px; }
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 80px;
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  transition: height 0.4s ease;
+  min-height: 4px;
+}
+.bar-fill.bar-sage { background: var(--sage-mid); }
+.bar-fill.bar-sage-light { background: var(--sage-light); }
+.bar-fill.bar-current { background: var(--sage); box-shadow: 0 2px 8px rgba(61,107,79,0.3); }
+
+.bar-label { font-size: 9px; color: var(--bark3); font-weight: 500; }
+.bar-val { font-size: 9px; color: var(--bark2); font-weight: 600; }
+
+.chart-x {
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+}
+.chart-x-label { flex: 1; text-align: center; font-size: 9px; color: var(--bark3); font-weight: 500; }
+
+/* DOG TREND SPARKLINE */
+.sparkline-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.spark-bar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 32px;
+  flex: 1;
+}
+.spark-bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: var(--sage-light);
+  min-height: 3px;
+}
+.spark-bar.sp-current { background: var(--sage); }
+
+/* BREAKDOWN LIST */
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-label { color: var(--bark2); display: flex; align-items: center; gap: 8px; }
+.breakdown-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.breakdown-value { font-weight: 600; color: var(--bark); }
+.breakdown-pct { font-size: 11px; color: var(--bark3); margin-left: 6px; }
+
+/* TOP DOGS LIST */
+.top-dog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.top-dog-row:last-child { border-bottom: none; }
+.top-dog-rank { font-family: 'Instrument Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--bark3); width: 18px; }
+.top-dog-name { flex: 1; font-weight: 600; color: var(--bark); }
+.top-dog-visits { color: var(--bark3); font-size: 12px; }
+.top-dog-rev { font-weight: 600; color: var(--sage); }
+
+/* ADMIN BOTTOM NAV */
+.admin-bottom-nav {
+  height: 72px;
+  background: var(--cream);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px 8px;
+  flex-shrink: 0;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--warm);
+  border-radius: 10px;
+  padding: 3px;
+  margin: 0 20px 12px;
+  border: 1px solid var(--border);
+}
+.admin-tab {
+  flex: 1;
+  padding: 7px 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--bark3);
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.15s;
+}
+.admin-tab.active {
+  background: #fff;
+  color: var(--bark);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+</style>
+</head>
+<body>
+
+<div class="role-switcher">
+  <button class="role-btn active" id="btn-staff" onclick="switchRole('staff')">Staff</button>
+  <button class="role-btn" id="btn-owner" onclick="switchRole('owner')">Owner</button>
+  <button class="role-btn" id="btn-admin" onclick="switchRole('admin')">Admin</button>
+</div>
+
+<div class="device-wrap" id="device-wrap">
+
+  <!-- ── STAFF DEVICE ─────────────────────────────── -->
+  <div class="device-col visible" id="col-staff">
+    <div class="device-label">Staff View — Easy Wag</div>
+    <div class="device" id="staff-device">
+
+      <!-- STAFF: DASHBOARD -->
+      <div class="screen active" id="s-dashboard">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons">
+            <span>●●●</span><span>WiFi</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Smart<span>Paw</span></div>
+            <div class="avatar-btn">JM</div>
+          </div>
+          <div class="greeting">Thursday, May 23 · 14 dogs in today</div>
+        </div>
+        <div class="screen-body">
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-n">14</div>
+              <div class="stat-l">Checked in</div>
+              <div class="stat-pill pill-green">of 20 max</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-n">4</div>
+              <div class="stat-l">Pending arrival</div>
+              <div class="stat-pill pill-amber">arriving soon</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" onclick="showStaff('s-alerts')">
+              <div class="stat-n" style="color:var(--red)">2</div>
+              <div class="stat-l">Vax alerts</div>
+              <div class="stat-pill pill-red">action needed</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" onclick="showStaff('s-team')">
+              <div class="stat-n">3</div>
+              <div class="stat-l">On shift today</div>
+              <div class="stat-pill pill-green">1:5 ratio</div>
+            </div>
+          </div>
+
+          <!-- SINGLE ALERT WIDGET -->
+          <div class="alerts-widget" onclick="showStaff('s-alerts')">
+            <div class="alerts-widget-left">
+              <div class="alerts-widget-icon">🔔</div>
+              <div>
+                <div class="alerts-widget-title">4 alerts need attention</div>
+                <div class="alerts-widget-chips">
+                  <span class="aw-chip aw-chip-red">2 vax</span>
+                  <span class="aw-chip aw-chip-amber">2 packages</span>
+                </div>
+              </div>
+            </div>
+            <div class="alerts-widget-arrow">›</div>
+          </div>
+
+          <div class="section-hd">
+            <div class="section-title">Today's dogs</div>
+            <button class="see-all" onclick="showStaff('s-checkin')">Manage →</button>
+          </div>
+          <div class="dogs-scroll">
+            <div class="dog-chip checked-in" onclick="openStaffPanel('chai')">
+              <div class="status-dot-sm dot-in"></div>
+              <div class="dog-chip-emoji">🦊</div>
+              <div class="dog-chip-name">Chai</div>
+              <div class="dog-chip-status">In since 7:42</div>
+            </div>
+            <div class="dog-chip checked-in" onclick="openStaffPanel('panda')">
+              <div class="status-dot-sm dot-in"></div>
+              <div class="dog-chip-emoji">🐕</div>
+              <div class="dog-chip-name">Panda</div>
+              <div class="dog-chip-status">In since 8:05</div>
+            </div>
+            <div class="dog-chip" onclick="openStaffPanel('alfie')">
+              <div class="status-dot-sm dot-pending"></div>
+              <div class="dog-chip-emoji">🐶</div>
+              <div class="dog-chip-name">Alfie</div>
+              <div class="dog-chip-status">Expected 9am</div>
+            </div>
+            <div class="dog-chip checked-in" onclick="openStaffPanel('apollo')">
+              <div class="status-dot-sm dot-in"></div>
+              <div class="dog-chip-emoji">🐾</div>
+              <div class="dog-chip-name">Apollo</div>
+              <div class="dog-chip-status">In since 8:15</div>
+            </div>
+            <div class="dog-chip" onclick="openStaffPanel('penny')">
+              <div class="status-dot-sm dot-pending"></div>
+              <div class="dog-chip-emoji">🐩</div>
+              <div class="dog-chip-name">Penny</div>
+              <div class="dog-chip-status">Expected 9:30</div>
+            </div>
+          </div>
+
+          <div class="section-hd">
+            <div class="section-title">Upcoming bookings</div>
+            <button class="see-all" onclick="showStaff('s-bookings')">See all →</button>
+          </div>
+          <div style="margin: 0 20px 20px;">
+            <div class="card">
+              <div class="list-item" onclick="showStaff('s-bookings')">
+                <div class="list-avatar">🐶</div>
+                <div class="list-info">
+                  <div class="list-name">Alfie — Wilson family</div>
+                  <div class="list-sub">Full day · Today 9:00 AM</div>
+                </div>
+                <div class="list-right">
+                  <div class="stat-pill pill-amber">Pending</div>
+                </div>
+              </div>
+              <div class="list-item" onclick="showStaff('s-bookings')">
+                <div class="list-avatar">🐩</div>
+                <div class="list-info">
+                  <div class="list-name">Penny — Johnson family</div>
+                  <div class="list-sub">Full day · Today 9:30 AM</div>
+                </div>
+                <div class="list-right">
+                  <div class="stat-pill pill-amber">Pending</div>
+                </div>
+              </div>
+              <div class="list-item" onclick="showStaff('s-bookings')">
+                <div class="list-avatar">🐕‍🦺</div>
+                <div class="list-info">
+                  <div class="list-name">Archie — Taylor family</div>
+                  <div class="list-sub">Half day · Tomorrow</div>
+                </div>
+                <div class="list-right">
+                  <div class="stat-pill pill-blue">Confirmed</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn active" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-badge">4</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn" onclick="showStaff('s-services')"><div class="nav-icon">⚙️</div><div class="nav-label-text">Services</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: CHECK-IN -->
+      <div class="screen" id="s-checkin">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Check-<span>in</span></div>
+            <div class="avatar-btn">JM</div>
+          </div>
+          <div class="greeting">Thursday, May 23</div>
+        </div>
+        <div class="screen-body">
+          <div class="checkin-hero">
+            <div class="checkin-hero-left">
+              <div class="checkin-hero-n" id="ci-count">14</div>
+              <div class="checkin-hero-l">dogs checked in today</div>
+            </div>
+            <div class="checkin-hero-icon">🐾</div>
+          </div>
+
+          <div style="margin: 0 20px 20px;">
+            <div class="card">
+              <div class="roster-item" onclick="toggleCheckin(this, 'Chai')" data-status="in">
+                <div class="roster-emoji">🦊</div>
+                <div class="roster-info">
+                  <div class="roster-name">Chai</div>
+                  <div class="roster-breed">Australian Shepherd · S. family</div>
+                </div>
+                <button class="roster-action action-checkout">Check out</button>
+              </div>
+              <div class="roster-item" onclick="toggleCheckin(this, 'Panda')" data-status="in">
+                <div class="roster-emoji">🐕</div>
+                <div class="roster-info">
+                  <div class="roster-name">Panda</div>
+                  <div class="roster-breed">Golden Retriever · Park family</div>
+                </div>
+                <button class="roster-action action-checkout">Check out</button>
+              </div>
+              <div class="roster-item" onclick="toggleCheckin(this, 'Alfie')" data-status="pending">
+                <div class="roster-emoji">🐶</div>
+                <div class="roster-info">
+                  <div class="roster-name">Alfie</div>
+                  <div class="roster-breed">Labrador · Wilson family</div>
+                </div>
+                <button class="roster-action action-checkin">Check in</button>
+              </div>
+              <div class="roster-item" onclick="toggleCheckin(this, 'Apollo')" data-status="in">
+                <div class="roster-emoji">🐾</div>
+                <div class="roster-info">
+                  <div class="roster-name">Apollo</div>
+                  <div class="roster-breed">French Bulldog · Davis family</div>
+                </div>
+                <button class="roster-action action-checkout">Check out</button>
+              </div>
+              <div class="roster-item" onclick="toggleCheckin(this, 'Penny')" data-status="pending">
+                <div class="roster-emoji">🐩</div>
+                <div class="roster-info">
+                  <div class="roster-name">Penny</div>
+                  <div class="roster-breed">Poodle Mix · Johnson family</div>
+                </div>
+                <button class="roster-action action-checkin">Check in</button>
+              </div>
+              <div class="roster-item" onclick="toggleCheckin(this, 'Archie')" data-status="in">
+                <div class="roster-emoji">🐕‍🦺</div>
+                <div class="roster-info">
+                  <div class="roster-name">Archie</div>
+                  <div class="roster-breed">Beagle · Taylor family</div>
+                </div>
+                <button class="roster-action action-checkout">Check out</button>
+              </div>
+              <div class="roster-item" onclick="toggleCheckin(this, 'Noodle')" data-status="out">
+                <div class="roster-emoji">🌭</div>
+                <div class="roster-info">
+                  <div class="roster-name">Noodle</div>
+                  <div class="roster-breed">Dachshund · Kim family</div>
+                </div>
+                <button class="roster-action action-done">Checked out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn active" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-badge">4</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn" onclick="showStaff('s-services')"><div class="nav-icon">⚙️</div><div class="nav-label-text">Services</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: BOOKINGS -->
+      <div class="screen" id="s-bookings">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Book<span>ings</span></div>
+            <button class="btn btn-primary btn-sm" onclick="showStaffToast('📅 New booking created!')">+ Add</button>
+          </div>
+        </div>
+        <div class="screen-body">
+          <div class="month-nav">
+            <button class="month-arrow">‹</button>
+            <div class="month-title">May 2025</div>
+            <button class="month-arrow">›</button>
+          </div>
+          <div class="week-labels">
+            <div class="week-label">Su</div><div class="week-label">Mo</div>
+            <div class="week-label">Tu</div><div class="week-label">We</div>
+            <div class="week-label">Th</div><div class="week-label">Fr</div>
+            <div class="week-label">Sa</div>
+          </div>
+          <div class="cal-grid" id="staff-cal"></div>
+
+          <div class="section-hd">
+            <div class="section-title">May 23 — Today</div>
+            <div class="stat-pill pill-green" style="font-size:11px;">14/20 booked</div>
+          </div>
+
+          <div class="booking-card" onclick="openStaffPanel('alfie')">
+            <div class="booking-time-block">
+              <div class="booking-time-n">9AM</div>
+              <div class="booking-time-l">today</div>
+            </div>
+            <div>
+              <div class="booking-dog">🐶 Alfie</div>
+              <div class="booking-owner">Wilson family · Full day</div>
+            </div>
+            <div style="margin-left:auto"><div class="stat-pill pill-amber">Pending</div></div>
+          </div>
+          <div class="booking-card" onclick="openStaffPanel('penny')">
+            <div class="booking-time-block">
+              <div class="booking-time-n">9:30</div>
+              <div class="booking-time-l">today</div>
+            </div>
+            <div>
+              <div class="booking-dog">🐩 Penny</div>
+              <div class="booking-owner">Johnson family · Full day</div>
+            </div>
+            <div style="margin-left:auto"><div class="stat-pill pill-amber">Pending</div></div>
+          </div>
+          <div class="booking-card" onclick="showStaffToast('📋 Booking details opened!')">
+            <div class="booking-time-block">
+              <div class="booking-time-n">TMW</div>
+              <div class="booking-time-l">May 24</div>
+            </div>
+            <div>
+              <div class="booking-dog">🐕‍🦺 Archie</div>
+              <div class="booking-owner">Taylor family · Half day</div>
+            </div>
+            <div style="margin-left:auto"><div class="stat-pill pill-blue">Confirmed</div></div>
+          </div>
+          <div style="height:16px"></div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn active" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-badge">4</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn" onclick="showStaff('s-services')"><div class="nav-icon">⚙️</div><div class="nav-label-text">Services</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: PAYMENTS -->
+      <div class="screen" id="s-payments">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Pay<span>ments</span></div>
+            <button class="btn btn-primary btn-sm" onclick="showStaffToast('📄 Invoice created!')">+ Invoice</button>
+          </div>
+        </div>
+        <div class="screen-body">
+          <div class="balance-card">
+            <div class="balance-label">This month's revenue</div>
+            <div class="balance-amount">$8,240</div>
+            <div class="balance-sub">32 payments processed</div>
+            <div class="balance-tag">✓ Zero transaction fees</div>
+          </div>
+
+          <div class="section-hd">
+            <div class="section-title">Recent invoices</div>
+            <button class="see-all">All →</button>
+          </div>
+          <div style="margin: 0 20px 20px;">
+            <div class="card">
+              <div class="invoice-row" onclick="showStaffToast('💳 Invoice #1041 — $540 paid!')">
+                <div>
+                  <div class="invoice-desc">S. family — Chai</div>
+                  <div class="invoice-date">May 23 · Full day ×8 + grooming</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="invoice-amount">$540</div>
+                  <div class="stat-pill pill-green" style="margin-top:4px">Paid</div>
+                </div>
+              </div>
+              <div class="invoice-row" onclick="showStaffToast('💳 Charging Wilson family $180...')">
+                <div>
+                  <div class="invoice-desc">Wilson family — Alfie</div>
+                  <div class="invoice-date">May 23 · Half day ×3</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="invoice-amount">$180</div>
+                  <div class="stat-pill pill-amber" style="margin-top:4px">Unpaid</div>
+                </div>
+              </div>
+              <div class="invoice-row" onclick="showStaffToast('💳 Invoice #1040 — $320 paid!')">
+                <div>
+                  <div class="invoice-desc">Park family — Panda</div>
+                  <div class="invoice-date">May 22 · Full day ×4</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="invoice-amount">$320</div>
+                  <div class="stat-pill pill-green" style="margin-top:4px">Paid</div>
+                </div>
+              </div>
+              <div class="invoice-row" onclick="showStaffToast('💳 Invoice #1039 — $440 paid!')">
+                <div>
+                  <div class="invoice-desc">Davis family — Apollo</div>
+                  <div class="invoice-date">May 21 · Full day ×5 + bath</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="invoice-amount">$440</div>
+                  <div class="stat-pill pill-green" style="margin-top:4px">Paid</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-badge">4</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn active" onclick="showStaff('s-payments')"><div class="nav-icon">💳</div><div class="nav-label-text">Payments</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: ALERTS -->
+      <div class="screen" id="s-alerts">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Alert<span>s</span></div>
+            <span class="stat-pill pill-red" style="font-size:12px;">4 open</span>
+          </div>
+          <div class="greeting">Tap any alert to send a reminder</div>
+        </div>
+        <div class="screen-body">
+
+          <!-- VAX SECTION -->
+          <div class="section-hd"><div class="section-title">💉 Vaccinations</div></div>
+
+          <div class="alert-card border-red">
+            <div class="alert-card-top">
+              <div class="alert-card-icon">🚫</div>
+              <div>
+                <div class="alert-card-title">Expired — Mickey</div>
+                <div class="alert-card-sub">S. family · Rabies, Bordetella & DHPP all expired May 2025. <strong>Cannot check in</strong> until records are updated.</div>
+              </div>
+            </div>
+            <div class="alert-card-footer">
+              <button class="email-pill email-pill-red" onclick="sendEmailAnim(this,'📧 Vax reminder sent to S. family!')">✉ Send email reminder now</button>
+              <button class="email-pill" style="background:var(--warm);color:var(--bark2);" onclick="openStaffPanel('mickey')">View profile</button>
+            </div>
+          </div>
+
+          <div class="alert-card border-amber">
+            <div class="alert-card-top">
+              <div class="alert-card-icon">⚠️</div>
+              <div>
+                <div class="alert-card-title">Expiring soon — Apollo</div>
+                <div class="alert-card-sub">Davis family · Bordetella expires Jul 2025. 6 weeks until she can't check in.</div>
+              </div>
+            </div>
+            <div class="alert-card-footer">
+              <button class="email-pill email-pill-amber" onclick="sendEmailAnim(this,'📧 Vax reminder sent to Davis family!')">✉ Send email reminder now</button>
+              <button class="email-pill" style="background:var(--warm);color:var(--bark2);" onclick="openStaffPanel('apollo')">View profile</button>
+            </div>
+          </div>
+
+          <!-- PACKAGE SECTION -->
+          <div class="section-hd" style="margin-top:6px;"><div class="section-title">📦 Package renewals</div></div>
+
+          <div class="alert-card border-red">
+            <div class="alert-card-top">
+              <div class="alert-card-icon">📦</div>
+              <div>
+                <div class="alert-card-title">Almost out — Panda</div>
+                <div class="alert-card-sub">Park family · 2 of 10 sessions left</div>
+                <div class="pkg-bar-wrap" style="margin-top:8px;width:200px">
+                  <div class="pkg-bar-row"><span>8 used</span><span style="color:var(--red);font-weight:600">2 left</span></div>
+                  <div class="pkg-bar-track"><div class="pkg-bar-fill pkg-fill-critical" style="width:80%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="alert-card-footer">
+              <button class="email-pill email-pill-red" onclick="sendEmailAnim(this,'📧 Renewal offer sent to Park family!')">✉ Send email reminder now</button>
+              <button class="email-pill" style="background:var(--warm);color:var(--bark2);" onclick="openStaffPanel('panda')">View profile</button>
+            </div>
+          </div>
+
+          <div class="alert-card border-amber">
+            <div class="alert-card-top">
+              <div class="alert-card-icon">🔔</div>
+              <div>
+                <div class="alert-card-title">Running low — Archie</div>
+                <div class="alert-card-sub">Taylor family · 4 of 10 sessions left · ~2 weeks until empty</div>
+                <div class="pkg-bar-wrap" style="margin-top:8px;width:200px">
+                  <div class="pkg-bar-row"><span>6 used</span><span style="color:var(--amber);font-weight:600">4 left</span></div>
+                  <div class="pkg-bar-track"><div class="pkg-bar-fill pkg-fill-warn" style="width:60%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="alert-card-footer">
+              <button class="email-pill email-pill-amber" onclick="sendEmailAnim(this,'📧 Heads up sent to Taylor family!')">✉ Send email reminder now</button>
+              <button class="email-pill" style="background:var(--warm);color:var(--bark2);" onclick="openStaffPanel('archie')">View profile</button>
+            </div>
+          </div>
+
+          <!-- ALL CLEAR -->
+          <div class="section-hd" style="margin-top:4px;">
+            <div class="section-title" style="color:var(--bark3);font-weight:500;font-size:13px;">✓ Everything else looks good</div>
+          </div>
+          <div style="margin:0 20px 24px;">
+            <div class="card">
+              <div class="list-item">
+                <div class="list-avatar">🦊</div>
+                <div class="list-info"><div class="list-name">Chai</div><div class="list-sub">Vax current · 7 sessions left</div></div>
+                <span class="stat-pill pill-green">All clear</span>
+              </div>
+              <div class="list-item">
+                <div class="list-avatar">🐩</div>
+                <div class="list-info"><div class="list-name">Penny</div><div class="list-sub">Vax current · 6 sessions left</div></div>
+                <span class="stat-pill pill-green">All clear</span>
+              </div>
+              <div class="list-item">
+                <div class="list-avatar">🐶</div>
+                <div class="list-info"><div class="list-name">Alfie</div><div class="list-sub">Vax current · 5 sessions left</div></div>
+                <span class="stat-pill pill-green">All clear</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn active" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn" onclick="showStaff('s-services')"><div class="nav-icon">⚙️</div><div class="nav-label-text">Services</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: SERVICES & PRICING -->
+      <div class="screen" id="s-services">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Services <span>&amp; Pricing</span></div>
+            <button class="btn btn-primary btn-sm" onclick="showStaffToast('✓ Changes saved!')">Save</button>
+          </div>
+          <div class="greeting">Easy Wag · Manage your offerings</div>
+        </div>
+        <div class="screen-body">
+
+          <div class="section-hd"><div class="section-title">Capacity</div></div>
+          <div class="capacity-setting">
+            <div class="cap-label-group">
+              <div class="cap-setting-title">Max dogs per day</div>
+              <div class="cap-setting-sub">Bookings block once this is reached</div>
+            </div>
+            <div class="cap-stepper">
+              <button class="cap-step-btn" onclick="stepCap(-1)">−</button>
+              <div class="cap-step-val" id="cap-val">20</div>
+              <button class="cap-step-btn" onclick="stepCap(1)">+</button>
+            </div>
+          </div>
+
+          <div class="section-hd" style="margin-top:6px;"><div class="section-title">Day services</div></div>
+
+          <div class="service-card">
+            <div class="service-card-row">
+              <div class="service-card-icon" style="background:var(--sage-pale)">☀️</div>
+              <div>
+                <div class="service-card-name">Full day</div>
+                <div class="service-card-desc">7:00 AM – 6:00 PM</div>
+              </div>
+              <div class="service-card-price">$60</div>
+            </div>
+            <div class="service-card-footer">
+              <button class="edit-pill edit-pill-primary" onclick="showStaffToast('✏️ Editing Full day service...')">Edit price</button>
+              <button class="edit-pill" onclick="showStaffToast('🕐 Editing hours...')">Edit hours</button>
+              <button class="edit-pill" style="margin-left:auto;color:var(--bark3)" onclick="showStaffToast('Full day is active')">● Active</button>
+            </div>
+          </div>
+
+          <div class="service-card">
+            <div class="service-card-row">
+              <div class="service-card-icon" style="background:var(--amber-light)">🌤️</div>
+              <div>
+                <div class="service-card-name">Half day</div>
+                <div class="service-card-desc">7:00 AM – 12:00 PM or 12:00 PM – 6:00 PM</div>
+              </div>
+              <div class="service-card-price">$38</div>
+            </div>
+            <div class="service-card-footer">
+              <button class="edit-pill edit-pill-primary" onclick="showStaffToast('✏️ Editing Half day price...')">Edit price</button>
+              <button class="edit-pill" onclick="showStaffToast('🕐 Editing hours...')">Edit hours</button>
+              <button class="edit-pill" style="margin-left:auto;color:var(--bark3)" onclick="showStaffToast('Half day is active')">● Active</button>
+            </div>
+          </div>
+
+          <div class="section-hd" style="margin-top:6px;"><div class="section-title">Packages</div></div>
+
+          <div class="service-card">
+            <div class="service-card-row">
+              <div class="service-card-icon" style="background:var(--blue-light)">📦</div>
+              <div>
+                <div class="service-card-name">10-session pack</div>
+                <div class="service-card-desc">Full days · Save $50 vs single days</div>
+              </div>
+              <div class="service-card-price">$550</div>
+            </div>
+            <div class="service-card-footer">
+              <button class="edit-pill edit-pill-primary" onclick="showStaffToast('✏️ Editing package price...')">Edit price</button>
+              <button class="edit-pill" onclick="showStaffToast('📦 Editing session count...')">Edit sessions</button>
+              <button class="edit-pill" style="margin-left:auto;color:var(--bark3)" onclick="showStaffToast('Package is active')">● Active</button>
+            </div>
+          </div>
+
+          <div class="service-card">
+            <div class="service-card-row">
+              <div class="service-card-icon" style="background:var(--sage-pale)">📦</div>
+              <div>
+                <div class="service-card-name">5-session pack</div>
+                <div class="service-card-desc">Full days · Save $20 vs single days</div>
+              </div>
+              <div class="service-card-price">$280</div>
+            </div>
+            <div class="service-card-footer">
+              <button class="edit-pill edit-pill-primary" onclick="showStaffToast('✏️ Editing package price...')">Edit price</button>
+              <button class="edit-pill" onclick="showStaffToast('📦 Editing session count...')">Edit sessions</button>
+              <button class="edit-pill" style="margin-left:auto;color:var(--bark3)" onclick="showStaffToast('Package is active')">● Active</button>
+            </div>
+          </div>
+
+          <div class="section-hd" style="margin-top:6px;"><div class="section-title">Add-ons</div></div>
+
+          <div class="service-card">
+            <div class="service-card-row">
+              <div class="service-card-icon" style="background:var(--warm)">🛁</div>
+              <div>
+                <div class="service-card-name">Bath & brush</div>
+                <div class="service-card-desc">Add to any day service</div>
+              </div>
+              <div class="service-card-price">$25</div>
+            </div>
+            <div class="service-card-footer">
+              <button class="edit-pill edit-pill-primary" onclick="showStaffToast('✏️ Editing add-on price...')">Edit price</button>
+              <button class="edit-pill" style="margin-left:auto;color:var(--bark3)" onclick="showStaffToast('Bath & brush is active')">● Active</button>
+            </div>
+          </div>
+
+          <div class="service-card">
+            <div class="service-card-row">
+              <div class="service-card-icon" style="background:var(--red-light)">⏰</div>
+              <div>
+                <div class="service-card-name">Late pickup fee</div>
+                <div class="service-card-desc">Applied after 6:15 PM automatically</div>
+              </div>
+              <div class="service-card-price">$15</div>
+            </div>
+            <div class="service-card-footer">
+              <button class="edit-pill edit-pill-primary" onclick="showStaffToast('✏️ Editing late fee...')">Edit price</button>
+              <button class="edit-pill" onclick="showStaffToast('🕐 Editing cutoff time...')">Edit cutoff</button>
+              <button class="edit-pill" style="margin-left:auto;color:var(--bark3)" onclick="showStaffToast('Late fee is active')">● Active</button>
+            </div>
+          </div>
+
+          <button class="add-service-btn" onclick="showStaffToast('➕ New service added!')">＋ Add new service</button>
+
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-badge">4</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn active" onclick="showStaff('s-services')"><div class="nav-icon">⚙️</div><div class="nav-label-text">Services</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: TEAM TODAY -->
+      <div class="screen" id="s-team">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Team <span>today</span></div>
+            <button class="btn btn-primary btn-sm" onclick="showStaffToast('📅 Schedule editor opened!')">Edit schedule</button>
+          </div>
+          <div class="greeting">Thursday, May 23 · 3 on shift</div>
+        </div>
+        <div class="screen-body">
+
+          <div class="team-hero">
+            <div class="team-hero-left">
+              <div class="team-hero-n">3</div>
+              <div class="team-hero-l">staff on shift today</div>
+            </div>
+            <div class="team-hero-ratio">
+              <div class="team-hero-ratio-n">1 : 5</div>
+              <div class="team-hero-ratio-l">staff / dog ratio</div>
+            </div>
+          </div>
+
+          <div class="section-hd">
+            <div class="section-title">On shift now</div>
+            <span class="stat-pill pill-green">3 active</span>
+          </div>
+
+          <!-- Jamie -->
+          <div class="staff-card" onclick="showStaffToast('👤 Jamie M. — Lead Handler')">
+            <div class="staff-card-top">
+              <div class="staff-avatar" style="background:var(--sage)">JM</div>
+              <div>
+                <div class="staff-name">Jamie Martinez</div>
+                <div class="staff-role">Lead Handler · Full time</div>
+              </div>
+              <div class="staff-meta">
+                <div class="staff-shift">7AM – 4PM</div>
+                <div class="staff-status">
+                  <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage-mid);margin-right:4px;"></span>Clocked in 6:58
+                </div>
+              </div>
+            </div>
+            <div class="staff-card-footer">
+              <span class="staff-tag">Large dogs</span>
+              <span class="staff-tag">Medication admin</span>
+              <span class="staff-tag">First aid</span>
+            </div>
+          </div>
+
+          <!-- Priya -->
+          <div class="staff-card" onclick="showStaffToast('👤 Priya K. — Dog Handler')">
+            <div class="staff-card-top">
+              <div class="staff-avatar" style="background:#7B5EA7">PK</div>
+              <div>
+                <div class="staff-name">Priya Kapoor</div>
+                <div class="staff-role">Dog Handler · Part time</div>
+              </div>
+              <div class="staff-meta">
+                <div class="staff-shift">8AM – 2PM</div>
+                <div class="staff-status">
+                  <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage-mid);margin-right:4px;"></span>Clocked in 7:55
+                </div>
+              </div>
+            </div>
+            <div class="staff-card-footer">
+              <span class="staff-tag">Small dogs</span>
+              <span class="staff-tag">Report cards</span>
+              <span class="staff-tag">Customer comms</span>
+            </div>
+          </div>
+
+          <!-- Darius -->
+          <div class="staff-card" onclick="showStaffToast('👤 Darius T. — Handler')">
+            <div class="staff-card-top">
+              <div class="staff-avatar" style="background:#C4782A">DT</div>
+              <div>
+                <div class="staff-name">Darius Thompson</div>
+                <div class="staff-role">Dog Handler · Full time</div>
+              </div>
+              <div class="staff-meta">
+                <div class="staff-shift">9AM – 6PM</div>
+                <div class="staff-status">
+                  <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:4px;"></span>Starting at 9AM
+                </div>
+              </div>
+            </div>
+            <div class="staff-card-footer">
+              <span class="staff-tag">Large dogs</span>
+              <span class="staff-tag">Grooming assist</span>
+            </div>
+          </div>
+
+          <!-- Off today -->
+          <div class="section-hd" style="margin-top:6px;">
+            <div class="section-title" style="color:var(--bark3);font-weight:500;font-size:13px;">Off today</div>
+          </div>
+
+          <div class="off-card">
+            <div class="off-avatar">SK</div>
+            <div>
+              <div class="off-name">Sofia Kim</div>
+              <div class="off-reason">Day off · Back Friday</div>
+            </div>
+            <span class="stat-pill pill-blue" style="margin-left:auto">Day off</span>
+          </div>
+
+          <div class="off-card">
+            <div class="off-avatar">MR</div>
+            <div>
+              <div class="off-name">Marcus Reid</div>
+              <div class="off-reason">Sick leave · Est. return Mon</div>
+            </div>
+            <span class="stat-pill pill-amber" style="margin-left:auto">Sick</span>
+          </div>
+
+          <div style="height:20px"></div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showStaff('s-dashboard')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showStaff('s-checkin')"><div class="nav-icon">✅</div><div class="nav-label-text">Check-in</div></button>
+          <button class="nav-btn" onclick="showStaff('s-bookings')"><div class="nav-icon">📅</div><div class="nav-label-text">Bookings</div></button>
+          <button class="nav-btn" onclick="showStaff('s-alerts')"><div class="nav-icon">🔔</div><div class="nav-badge">4</div><div class="nav-label-text">Alerts</div></button>
+          <button class="nav-btn active" onclick="showStaff('s-team')"><div class="nav-icon">👥</div><div class="nav-label-text">Team</div></button>
+        </div>
+      </div>
+
+      <!-- STAFF: PET PROFILE PANEL -->
+      <div class="panel" id="staff-panel">
+        <div class="panel-drag"></div>
+        <div class="panel-header">
+          <div class="panel-title" id="sp-title">Pet Profile</div>
+          <button class="close-btn" onclick="closeStaffPanel()">✕</button>
+        </div>
+        <div class="panel-body" id="sp-body"></div>
+      </div>
+
+      <!-- STAFF TOAST -->
+      <div class="toast" id="staff-toast">
+        <span id="st-msg"></span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── OWNER DEVICE ─────────────────────────────── -->
+  <div class="device-col" id="col-owner">
+    <div class="device-label">Owner App — Susan S.</div>
+    <div class="device" id="owner-device">
+
+      <!-- OWNER: HOME -->
+      <div class="screen active" id="o-home">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="owner-hero">
+          <div class="owner-greeting">Good morning 👋</div>
+          <div class="owner-name">Susan S.</div>
+          <div class="owner-sub">Easy Wag</div>
+          <div class="next-visit-card">
+            <div class="next-visit-emoji">🦊</div>
+            <div>
+              <div class="next-visit-label">Next visit</div>
+              <div class="next-visit-date">Tomorrow, May 24</div>
+              <div class="next-visit-type">Chai · Full day</div>
+            </div>
+            <div style="margin-left:auto">
+              <div class="stat-pill pill-green" style="background:rgba(255,255,255,0.15);color:#fff">Confirmed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-body">
+          <div style="padding: 20px 0 0;">
+            <div class="section-hd">
+              <div class="section-title">My dogs</div>
+              <button class="see-all" onclick="showOwner('o-dogs')">Manage →</button>
+            </div>
+            <div class="my-dogs-scroll">
+              <div class="my-dog-card" onclick="openOwnerPanel('chai')">
+                <div class="my-dog-emoji">🦊</div>
+                <div class="my-dog-name">Chai</div>
+                <div class="my-dog-breed">Australian Shepherd · 7 mo</div>
+              </div>
+              <div class="my-dog-card" onclick="openOwnerPanel('mickey')">
+                <div class="my-dog-emoji">🐕</div>
+                <div class="my-dog-name">Mickey</div>
+                <div class="my-dog-breed">Goldendoodle · 1 yr</div>
+              </div>
+              <div class="my-dog-card" onclick="showOwnerToast('🐶 Add a new dog profile!')">
+                <div class="my-dog-emoji" style="opacity:0.3">+</div>
+                <div class="my-dog-name" style="color:var(--bark3)">Add dog</div>
+                <div class="my-dog-breed" style="opacity:0">—</div>
+              </div>
+            </div>
+
+            <div class="book-cta" onclick="showOwner('o-book')">
+              <div class="book-cta-left">
+                <div class="book-cta-title">Book a day</div>
+                <div class="book-cta-sub">Check availability & reserve a spot</div>
+              </div>
+              <div class="book-cta-arrow">→</div>
+            </div>
+
+            <!-- PACKAGE RENEWAL BANNER -->
+            <div class="owner-pkg-banner" onclick="showOwnerToast('📦 Renewing Chai\'s 10-session package!')">
+              <div class="owner-pkg-icon">📦</div>
+              <div>
+                <div class="owner-pkg-title">Chai's package is almost up</div>
+                <div class="owner-pkg-sub">2 sessions left on your 10-day pack</div>
+                <div style="margin-top:8px">
+                  <div style="background:rgba(255,255,255,0.15);border-radius:4px;height:5px;overflow:hidden;">
+                    <div style="background:#fff;height:100%;width:80%;border-radius:4px;opacity:0.8"></div>
+                  </div>
+                  <div style="font-size:11px;opacity:0.65;margin-top:4px">8 of 10 sessions used</div>
+                </div>
+              </div>
+              <div class="owner-pkg-cta">Renew →</div>
+            </div>
+
+            <!-- VAX ALERT FOR NALA -->
+            <div class="alert-banner alert-red" style="margin-top:-4px;" onclick="openOwnerPanel('mickey')">
+              <div class="alert-icon">💉</div>
+              <div class="alert-body">
+                <div class="alert-title">Mickey's vaccinations expired</div>
+                <div class="alert-sub">Rabies, Bordetella & DHPP need renewal before her next visit.</div>
+                <div class="alert-action">Update records →</div>
+              </div>
+            </div>
+
+            <div class="section-hd" style="margin-top:4px;">
+              <div class="section-title">Recent activity</div>
+              <button class="see-all" onclick="showOwner('o-notifs')">All →</button>
+            </div>
+            <div class="card" style="margin: 0 20px 20px;">
+              <div class="activity-item">
+                <div class="activity-icon" style="background:var(--sage-pale)">📋</div>
+                <div>
+                  <div class="activity-title">Report card from Chai's day</div>
+                  <div class="activity-sub">She had a great time! 3 photos</div>
+                </div>
+                <div class="activity-time">Today</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background:var(--amber-light)">💳</div>
+                <div>
+                  <div class="activity-title">Invoice paid · $540</div>
+                  <div class="activity-sub">May 2025 — 8 full days</div>
+                </div>
+                <div class="activity-time">May 23</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background:var(--blue-light)">✅</div>
+                <div>
+                  <div class="activity-title">Chai checked in</div>
+                  <div class="activity-sub">Easy Wag · 7:42 AM</div>
+                </div>
+                <div class="activity-time">May 23</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background:var(--sage-pale)">📋</div>
+                <div>
+                  <div class="activity-title">Report card — Tuesday</div>
+                  <div class="activity-sub">Chai made a new friend! 🐕</div>
+                </div>
+                <div class="activity-time">May 21</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn active" onclick="showOwner('o-home')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showOwner('o-book')"><div class="nav-icon">📅</div><div class="nav-label-text">Book</div></button>
+          <button class="nav-btn" onclick="showOwner('o-dogs')"><div class="nav-icon">🐶</div><div class="nav-label-text">My Dogs</div></button>
+          <button class="nav-btn" onclick="showOwner('o-notifs')"><div class="nav-icon">🔔</div><div class="nav-label-text">Updates</div></button>
+        </div>
+      </div>
+
+      <!-- OWNER: BOOK -->
+      <div class="screen" id="o-book">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Book a <span>day</span></div>
+          </div>
+          <div class="greeting">Easy Wag</div>
+        </div>
+        <div class="screen-body">
+          <div class="month-nav">
+            <button class="month-arrow">‹</button>
+            <div class="month-title">May 2025</div>
+            <button class="month-arrow">›</button>
+          </div>
+          <div class="week-labels">
+            <div class="week-label">Su</div><div class="week-label">Mo</div>
+            <div class="week-label">Tu</div><div class="week-label">We</div>
+            <div class="week-label">Th</div><div class="week-label">Fr</div>
+            <div class="week-label">Sa</div>
+          </div>
+          <div class="cal-grid" id="owner-cal"></div>
+
+          <div class="booking-flow-header">
+            <div class="flow-title">Choose a service</div>
+            <div class="flow-sub">For Chai · May 27</div>
+          </div>
+
+          <div class="service-option selected" onclick="selectService(this)">
+            <div class="service-emoji">☀️</div>
+            <div>
+              <div class="service-name">Full day</div>
+              <div class="service-desc">7AM – 6PM · All activities</div>
+            </div>
+            <div class="service-price">$60</div>
+            <div class="service-check">✓</div>
+          </div>
+          <div class="service-option" onclick="selectService(this)">
+            <div class="service-emoji">🌤️</div>
+            <div>
+              <div class="service-name">Half day</div>
+              <div class="service-desc">7AM – 12PM or 12PM – 6PM</div>
+            </div>
+            <div class="service-price">$38</div>
+            <div class="service-check" style="opacity:0">✓</div>
+          </div>
+
+          <div style="padding: 8px 20px 20px;">
+            <button class="btn btn-primary btn-full" onclick="showOwner('o-confirm')">Review booking →</button>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showOwner('o-home')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn active" onclick="showOwner('o-book')"><div class="nav-icon">📅</div><div class="nav-label-text">Book</div></button>
+          <button class="nav-btn" onclick="showOwner('o-dogs')"><div class="nav-icon">🐶</div><div class="nav-label-text">My Dogs</div></button>
+          <button class="nav-btn" onclick="showOwner('o-notifs')"><div class="nav-icon">🔔</div><div class="nav-label-text">Updates</div></button>
+        </div>
+      </div>
+
+      <!-- OWNER: CONFIRM -->
+      <div class="screen" id="o-confirm">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <button class="btn btn-secondary btn-sm" onclick="showOwner('o-book')">← Back</button>
+            <div class="logo-text" style="font-size:17px">Confirm <span>booking</span></div>
+          </div>
+        </div>
+        <div class="screen-body">
+          <div class="confirm-card">
+            <div class="confirm-top">
+              <div class="confirm-icon">🦊</div>
+              <div class="confirm-name">Chai</div>
+              <div class="confirm-sub">Full day · Tuesday, May 27</div>
+            </div>
+            <div>
+              <div class="info-row-item" style="padding: 12px 16px;">
+                <span class="info-key">Daycare</span>
+                <span class="info-val">Easy Wag</span>
+              </div>
+              <div class="info-row-item" style="padding: 12px 16px;">
+                <span class="info-key">Service</span>
+                <span class="info-val">Full day (7AM–6PM)</span>
+              </div>
+              <div class="info-row-item" style="padding: 12px 16px;">
+                <span class="info-key">Date</span>
+                <span class="info-val">Tuesday, May 27</span>
+              </div>
+              <div class="info-row-item" style="padding: 12px 16px;">
+                <span class="info-key">Vaccinations</span>
+                <span class="info-val"><span class="stat-pill pill-green">✓ All current</span></span>
+              </div>
+              <div class="info-row-item" style="padding: 12px 16px; border-bottom:none;">
+                <span class="info-key" style="font-weight:600;color:var(--bark)">Total</span>
+                <span style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--sage)">$60.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin: 0 20px; background:#fff; border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; margin-bottom:14px;">
+            <div class="info-block-title" style="margin-bottom:8px;">Payment</div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--bark2);">
+              <span style="font-size:20px">💳</span>
+              <span>Visa ending in 4242</span>
+              <span class="stat-pill pill-green" style="margin-left:auto">Default</span>
+            </div>
+          </div>
+
+          <div style="padding: 0 20px 20px; display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-primary btn-full" onclick="bookingSuccess()">Confirm & pay $60 →</button>
+            <div style="text-align:center;font-size:11px;color:var(--bark3);">Free cancellation up to 24 hours before</div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showOwner('o-home')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn active" onclick="showOwner('o-book')"><div class="nav-icon">📅</div><div class="nav-label-text">Book</div></button>
+          <button class="nav-btn" onclick="showOwner('o-dogs')"><div class="nav-icon">🐶</div><div class="nav-label-text">My Dogs</div></button>
+          <button class="nav-btn" onclick="showOwner('o-notifs')"><div class="nav-icon">🔔</div><div class="nav-label-text">Updates</div></button>
+        </div>
+      </div>
+
+      <!-- OWNER: DOGS -->
+      <div class="screen" id="o-dogs">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">My <span>dogs</span></div>
+            <button class="btn btn-primary btn-sm" onclick="showOwnerToast('🐶 Add a new dog!')">+ Add</button>
+          </div>
+        </div>
+        <div class="screen-body" style="padding-top:4px;">
+          <div style="margin: 0 20px 12px;">
+            <div class="card">
+              <div class="list-item" onclick="openOwnerPanel('chai')">
+                <div class="list-avatar">🦊</div>
+                <div class="list-info">
+                  <div class="list-name">Chai</div>
+                  <div class="list-sub">Australian Shepherd · 7 mo · 22 lbs</div>
+                </div>
+                <div class="list-right">
+                  <div class="stat-pill pill-green">Vax ✓</div>
+                </div>
+              </div>
+              <div class="list-item" onclick="openOwnerPanel('mickey')">
+                <div class="list-avatar">🐕</div>
+                <div class="list-info">
+                  <div class="list-name">Mickey</div>
+                  <div class="list-sub">Goldendoodle · 1 yr · 45 lbs</div>
+                </div>
+                <div class="list-right">
+                  <div class="stat-pill pill-amber">Vax due</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showOwner('o-home')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showOwner('o-book')"><div class="nav-icon">📅</div><div class="nav-label-text">Book</div></button>
+          <button class="nav-btn active" onclick="showOwner('o-dogs')"><div class="nav-icon">🐶</div><div class="nav-label-text">My Dogs</div></button>
+          <button class="nav-btn" onclick="showOwner('o-notifs')"><div class="nav-icon">🔔</div><div class="nav-label-text">Updates</div></button>
+        </div>
+      </div>
+
+      <!-- OWNER: REPORTS -->
+      <div class="screen" id="o-reports">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Report <span>cards</span></div>
+          </div>
+          <div class="greeting">Updates from Easy Wag</div>
+        </div>
+        <div class="screen-body">
+          <div class="report-card-item" onclick="showOwnerToast('📋 Chai had a great day!')">
+            <div class="report-top">
+              <div class="report-emoji">🦊</div>
+              <div>
+                <div class="report-dog-name">Chai</div>
+                <div class="report-date">Thursday, May 23</div>
+              </div>
+              <div class="report-mood">😄</div>
+            </div>
+            <div class="report-body">Chai was an absolute star today! She played with Panda and Archie all morning and took a great nap after lunch. Staff note: loves the sprinkler!</div>
+            <div class="report-photos">
+              <div class="report-photo" style="background:var(--sage-pale)">🐾</div>
+              <div class="report-photo" style="background:var(--amber-light)">🌿</div>
+              <div class="report-photo" style="background:var(--blue-light)">💧</div>
+            </div>
+          </div>
+
+          <div class="report-card-item" onclick="showOwnerToast('📋 Chai had a fun Tuesday!')">
+            <div class="report-top">
+              <div class="report-emoji">🦊</div>
+              <div>
+                <div class="report-dog-name">Chai</div>
+                <div class="report-date">Tuesday, May 21</div>
+              </div>
+              <div class="report-mood">🥰</div>
+            </div>
+            <div class="report-body">Made a new friend today — Alfie the Labrador! They were inseparable all afternoon. Ate well, lots of energy.</div>
+            <div class="report-photos">
+              <div class="report-photo" style="background:var(--sage-pale)">🐕</div>
+              <div class="report-photo" style="background:var(--warm)">🌞</div>
+            </div>
+          </div>
+
+          <div class="report-card-item" onclick="showOwnerToast('📋 Chai — Monday report!')">
+            <div class="report-top">
+              <div class="report-emoji">🦊</div>
+              <div>
+                <div class="report-dog-name">Chai</div>
+                <div class="report-date">Monday, May 20</div>
+              </div>
+              <div class="report-mood">😊</div>
+            </div>
+            <div class="report-body">Quiet Monday for Chai — she explored the back yard and enjoyed some solo play time. All good!</div>
+            <div class="report-photos">
+              <div class="report-photo" style="background:var(--warm)">🌸</div>
+            </div>
+          </div>
+          <div style="height:16px"></div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showOwner('o-home')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showOwner('o-book')"><div class="nav-icon">📅</div><div class="nav-label-text">Book</div></button>
+          <button class="nav-btn" onclick="showOwner('o-dogs')"><div class="nav-icon">🐶</div><div class="nav-label-text">My Dogs</div></button>
+          <button class="nav-btn active" onclick="showOwner('o-notifs')"><div class="nav-icon">🔔</div><div class="nav-label-text">Updates</div></button>
+        </div>
+      </div>
+
+      <!-- OWNER: NOTIFICATIONS -->
+      <div class="screen" id="o-notifs">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div class="logo-text">Notifi<span>cations</span></div>
+            <button class="btn btn-secondary btn-sm" onclick="showOwnerToast('✓ All marked as read!')">Mark all read</button>
+          </div>
+        </div>
+        <div class="screen-body">
+          <div class="notif-section-label">Today</div>
+
+          <div class="notif-item unread" onclick="showOwnerToast('🐾 Chai checked in!')">
+            <div class="notif-icon-wrap" style="background:var(--sage-pale)">✅</div>
+            <div style="flex:1">
+              <div class="notif-title">Chai is checked in!</div>
+              <div class="notif-sub">Easy Wag · Arrived safely and headed to the play yard 🐾</div>
+            </div>
+            <div class="notif-time">7:42 AM</div>
+          </div>
+
+          <div class="notif-item unread" onclick="showOwnerToast('📋 View Chai's report card!')">
+            <div class="notif-icon-wrap" style="background:var(--amber-light)">📋</div>
+            <div style="flex:1">
+              <div class="notif-title">Chai's report card is ready</div>
+              <div class="notif-sub">Very energetic today! Made a new friend. 2 photos attached.</div>
+            </div>
+            <div class="notif-time">2:15 PM</div>
+          </div>
+
+          <div class="notif-item unread" onclick="showOwnerToast('📦 Renew Chai's package!')">
+            <div class="notif-icon-wrap" style="background:var(--amber-light)">📦</div>
+            <div style="flex:1">
+              <div class="notif-title">Package reminder — Chai</div>
+              <div class="notif-sub">2 sessions left on your 10-day pack. Tap to renew before they run out.</div>
+            </div>
+            <div class="notif-time">9:00 AM</div>
+          </div>
+
+          <div class="notif-section-label">Yesterday</div>
+
+          <div class="notif-item" onclick="showOwnerToast('👋 Chai checked out!')">
+            <div class="notif-icon-wrap" style="background:var(--warm)">👋</div>
+            <div style="flex:1">
+              <div class="notif-title">Chai checked out</div>
+              <div class="notif-sub">Easy Wag · 5:48 PM. See you tomorrow!</div>
+            </div>
+            <div class="notif-time">5:48 PM</div>
+          </div>
+
+          <div class="notif-item" onclick="showOwnerToast('✅ Booking confirmed!')">
+            <div class="notif-icon-wrap" style="background:var(--sage-pale)">📅</div>
+            <div style="flex:1">
+              <div class="notif-title">Booking confirmed — May 27</div>
+              <div class="notif-sub">Chai · Full day at Easy Wag · Confirmation #SP-2025-847</div>
+            </div>
+            <div class="notif-time">3:30 PM</div>
+          </div>
+
+          <div class="notif-item" onclick="showOwnerToast('📋 View yesterday's report!')">
+            <div class="notif-icon-wrap" style="background:var(--amber-light)">📋</div>
+            <div style="flex:1">
+              <div class="notif-title">Chai's report card — Wednesday</div>
+              <div class="notif-sub">Napped for 45 mins after lunch. Very good girl today 🥰</div>
+            </div>
+            <div class="notif-time">2:10 PM</div>
+          </div>
+
+          <div class="notif-section-label">Earlier</div>
+
+          <div class="notif-item" onclick="showOwnerToast('💳 Invoice paid!')">
+            <div class="notif-icon-wrap" style="background:var(--blue-light)">💳</div>
+            <div style="flex:1">
+              <div class="notif-title">Invoice paid · $540</div>
+              <div class="notif-sub">May 2025 — 8 full days. Receipt sent to your email.</div>
+            </div>
+            <div class="notif-time">May 22</div>
+          </div>
+
+          <div class="notif-item" onclick="showOwnerToast('💉 Update Mickey's vaccines!')">
+            <div class="notif-icon-wrap" style="background:var(--red-light)">💉</div>
+            <div style="flex:1">
+              <div class="notif-title">Mickey's vaccinations need updating</div>
+              <div class="notif-sub">Rabies, Bordetella & DHPP are expired. Update before her next visit.</div>
+            </div>
+            <div class="notif-time">May 21</div>
+          </div>
+
+          <div style="height:16px"></div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="showOwner('o-home')"><div class="nav-icon">🏠</div><div class="nav-label-text">Home</div></button>
+          <button class="nav-btn" onclick="showOwner('o-book')"><div class="nav-icon">📅</div><div class="nav-label-text">Book</div></button>
+          <button class="nav-btn" onclick="showOwner('o-dogs')"><div class="nav-icon">🐶</div><div class="nav-label-text">My Dogs</div></button>
+          <button class="nav-btn active" onclick="showOwner('o-notifs')"><div class="nav-icon">🔔</div><div class="nav-label-text">Updates</div></button>
+        </div>
+      </div>
+
+      <!-- OWNER: PET PROFILE PANEL -->
+      <div class="panel" id="owner-panel">
+        <div class="panel-drag"></div>
+        <div class="panel-header">
+          <div class="panel-title" id="op-title">Profile</div>
+          <button class="close-btn" onclick="closeOwnerPanel()">✕</button>
+        </div>
+        <div class="panel-body" id="op-body"></div>
+      </div>
+
+      <!-- OWNER: SUCCESS SCREEN -->
+      <div class="panel" id="o-success-panel">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;">
+          <div style="font-size:72px;margin-bottom:20px;animation:pop 0.4s ease">✅</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--bark);margin-bottom:8px;">Booked!</div>
+          <div style="font-size:15px;color:var(--bark3);line-height:1.6;margin-bottom:32px;">Chai is confirmed for<br><strong>Tuesday, May 27 · Full day</strong><br>at Easy Wag</div>
+          <div style="background:var(--sage-pale);border:1px solid var(--sage-light);border-radius:var(--r);padding:16px 20px;width:100%;margin-bottom:28px;">
+            <div style="font-size:12px;color:var(--bark3);margin-bottom:4px;">Confirmation</div>
+            <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--sage)">#SP-2025-847</div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="closeSuccess()" style="margin-bottom:10px;">Back to home</button>
+          <button class="btn btn-secondary btn-full" onclick="showOwner('o-reports');closeSuccess()">View report cards</button>
+        </div>
+      </div>
+
+      <!-- OWNER TOAST -->
+      <div class="toast" id="owner-toast">
+        <span id="ot-msg"></span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── ADMIN DEVICE ─────────────────────────────── -->
+  <div class="device-col admin-col" id="col-admin">
+    <div class="device-label">Admin View — Easy Wag Owner</div>
+    <div class="device" id="admin-device">
+
+      <!-- ADMIN: OVERVIEW SCREEN -->
+      <div class="admin-screen" id="a-overview" style="display:flex">
+
+        <div class="admin-topbar">
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons" style="color:rgba(255,255,255,0.6)"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+          </div>
+          <div class="topbar-row">
+            <div>
+              <div class="admin-logo">Smart<span>Paw</span> <span style="font-size:12px;opacity:0.4;font-weight:400">Admin</span></div>
+              <div class="admin-sub">Easy Wag · May 2025</div>
+            </div>
+            <div class="avatar-btn" style="background:var(--amber)">EW</div>
+          </div>
+        </div>
+
+        <div class="screen-body">
+          <div class="admin-tabs" style="margin-top:14px">
+            <button class="admin-tab active" onclick="switchAdminTab('overview',this)">Overview</button>
+            <button class="admin-tab" onclick="switchAdminTab('revenue',this)">Revenue</button>
+            <button class="admin-tab" onclick="switchAdminTab('dogs',this)">Dogs</button>
+          </div>
+
+          <!-- OVERVIEW TAB -->
+          <div id="a-tab-overview">
+
+            <div class="kpi-grid">
+              <div class="kpi-card" onclick="adminToast('💰 May revenue breakdown')">
+                <div class="kpi-label">Revenue · May</div>
+                <div class="kpi-value kpi-green">$8,240</div>
+                <div class="kpi-delta delta-up">↑ 18% vs Apr</div>
+              </div>
+              <div class="kpi-card" onclick="adminToast('🐶 Dog visit details')">
+                <div class="kpi-label">Dogs checked in</div>
+                <div class="kpi-value">312</div>
+                <div class="kpi-delta delta-up">↑ 24 vs Apr</div>
+              </div>
+              <div class="kpi-card" onclick="adminToast('👥 Avg capacity details')">
+                <div class="kpi-label">Avg daily capacity</div>
+                <div class="kpi-value">74<span style="font-size:16px;color:var(--bark3)">%</span></div>
+                <div class="kpi-delta delta-up">↑ 8% vs Apr</div>
+              </div>
+              <div class="kpi-card" onclick="adminToast('⭐ Active client details')">
+                <div class="kpi-label">Active clients</div>
+                <div class="kpi-value">38</div>
+                <div class="kpi-delta delta-up">↑ 4 new</div>
+              </div>
+              <div class="kpi-card kpi-wide" onclick="adminToast('📦 Package revenue')">
+                <div style="flex:1">
+                  <div class="kpi-label">Package revenue</div>
+                  <div class="kpi-value">$5,510</div>
+                  <div class="kpi-delta delta-up">67% of total rev</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="kpi-label">Avg revenue / dog</div>
+                  <div class="kpi-value" style="font-size:20px;font-family:'Instrument Sans',sans-serif;font-weight:600">$216</div>
+                  <div class="kpi-delta delta-up">↑ $18 vs Apr</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6-MONTH REVENUE CHART -->
+            <div class="chart-card">
+              <div class="chart-title">Monthly revenue</div>
+              <div class="chart-sub">Dec 2024 – May 2025</div>
+              <div class="bar-chart">
+                <div class="bar-col">
+                  <div class="bar-val">$5.1k</div>
+                  <div class="bar-fill bar-sage-light" style="height:50%"></div>
+                  <div class="bar-label">Dec</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-val">$5.8k</div>
+                  <div class="bar-fill bar-sage-light" style="height:57%"></div>
+                  <div class="bar-label">Jan</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-val">$6.2k</div>
+                  <div class="bar-fill bar-sage-light" style="height:61%"></div>
+                  <div class="bar-label">Feb</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-val">$6.9k</div>
+                  <div class="bar-fill bar-sage" style="height:68%"></div>
+                  <div class="bar-label">Mar</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-val">$6.9k</div>
+                  <div class="bar-fill bar-sage" style="height:68%"></div>
+                  <div class="bar-label">Apr</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-val">$8.2k</div>
+                  <div class="bar-fill bar-current" style="height:100%"></div>
+                  <div class="bar-label">May ✦</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- REVENUE BREAKDOWN -->
+            <div class="chart-card" style="margin-top:10px;">
+              <div class="chart-title">Revenue by service</div>
+              <div class="breakdown-row">
+                <div class="breakdown-label"><div class="breakdown-dot" style="background:var(--sage)"></div>10-session packages</div>
+                <div><span class="breakdown-value">$5,510</span><span class="breakdown-pct">67%</span></div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label"><div class="breakdown-dot" style="background:var(--sage-light)"></div>Full day (single)</div>
+                <div><span class="breakdown-value">$1,800</span><span class="breakdown-pct">22%</span></div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label"><div class="breakdown-dot" style="background:var(--amber)"></div>Bath &amp; brush add-on</div>
+                <div><span class="breakdown-value">$550</span><span class="breakdown-pct">7%</span></div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label"><div class="breakdown-dot" style="background:var(--red-light)"></div>Late pickup fees</div>
+                <div><span class="breakdown-value">$380</span><span class="breakdown-pct">4%</span></div>
+              </div>
+            </div>
+
+            <div style="height:20px"></div>
+          </div>
+
+          <!-- REVENUE TAB -->
+          <div id="a-tab-revenue" style="display:none">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">This month</div>
+                <div class="kpi-value kpi-green">$8,240</div>
+                <div class="kpi-delta delta-up">↑ 18% MoM</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Last month</div>
+                <div class="kpi-value">$6,982</div>
+                <div class="kpi-delta delta-up">↑ 1% MoM</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">YTD revenue</div>
+                <div class="kpi-value">$39.2k</div>
+                <div class="kpi-delta delta-up">↑ 31% vs 2024</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Unpaid invoices</div>
+                <div class="kpi-value kpi-amber">$360</div>
+                <div class="kpi-delta delta-neutral">2 outstanding</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">Daily revenue — May</div>
+              <div class="chart-sub">Weekdays only · per-day total</div>
+              <div class="bar-chart" style="height:70px">
+                <div class="bar-col"><div class="bar-fill bar-sage-light" style="height:55%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage-light" style="height:70%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage-light" style="height:45%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage-light" style="height:80%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage-light" style="height:60%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:75%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:55%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:90%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:65%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:85%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:70%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:95%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-sage" style="height:80%"></div></div>
+                <div class="bar-col"><div class="bar-fill bar-current" style="height:100%"></div></div>
+              </div>
+              <div style="font-size:11px;color:var(--bark3);margin-top:8px;text-align:center">May 1 → May 23 (today)</div>
+            </div>
+
+            <div class="chart-card" style="margin-top:10px;">
+              <div class="chart-title">MoM revenue growth</div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Jan → Feb</div>
+                <div><span class="breakdown-value">+$400</span><span class="kpi-delta delta-up" style="margin-left:8px">↑ 7%</span></div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Feb → Mar</div>
+                <div><span class="breakdown-value">+$700</span><span class="kpi-delta delta-up" style="margin-left:8px">↑ 11%</span></div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Mar → Apr</div>
+                <div><span class="breakdown-value">+$82</span><span class="kpi-delta delta-neutral" style="margin-left:8px">↑ 1%</span></div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Apr → May <span style="color:var(--sage);font-size:10px">current</span></div>
+                <div><span class="breakdown-value" style="color:var(--sage)">+$1,258</span><span class="kpi-delta delta-up" style="margin-left:8px">↑ 18%</span></div>
+              </div>
+            </div>
+            <div style="height:20px"></div>
+          </div>
+
+          <!-- DOGS TAB -->
+          <div id="a-tab-dogs" style="display:none">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Check-ins · May</div>
+                <div class="kpi-value">312</div>
+                <div class="kpi-delta delta-up">↑ 24 vs Apr</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Unique dogs</div>
+                <div class="kpi-value">38</div>
+                <div class="kpi-delta delta-up">4 new this mo</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Avg per day</div>
+                <div class="kpi-value">14.2</div>
+                <div class="kpi-delta delta-up">↑ from 12.7</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Peak day</div>
+                <div class="kpi-value">19</div>
+                <div class="kpi-delta delta-neutral">May 14 (Wed)</div>
+              </div>
+            </div>
+
+            <!-- DOG ATTENDANCE SPARKLINE -->
+            <div class="chart-card">
+              <div class="chart-title">Daily attendance — May</div>
+              <div class="chart-sub">Dogs checked in per day</div>
+              <div class="spark-bar-row" style="height:60px;gap:4px;margin-top:10px">
+                <div class="spark-bar" style="height:63%"></div>
+                <div class="spark-bar" style="height:70%"></div>
+                <div class="spark-bar" style="height:58%"></div>
+                <div class="spark-bar" style="height:80%"></div>
+                <div class="spark-bar" style="height:68%"></div>
+                <div class="spark-bar" style="height:74%"></div>
+                <div class="spark-bar" style="height:65%"></div>
+                <div class="spark-bar" style="height:90%"></div>
+                <div class="spark-bar" style="height:78%"></div>
+                <div class="spark-bar" style="height:100%"></div>
+                <div class="spark-bar" style="height:84%"></div>
+                <div class="spark-bar" style="height:88%"></div>
+                <div class="spark-bar" style="height:72%"></div>
+                <div class="spark-bar sp-current" style="height:74%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--bark3);margin-top:6px;">
+                <span>May 1</span><span>Today (14)</span>
+              </div>
+            </div>
+
+            <!-- TOP DOGS BY VISITS -->
+            <div class="chart-card" style="margin-top:10px;">
+              <div class="chart-title">Top dogs by visits · May</div>
+              <div class="top-dog-row">
+                <div class="top-dog-rank">1</div>
+                <div class="top-dog-name">🦊 Chai</div>
+                <div class="top-dog-visits">18 visits</div>
+                <div class="top-dog-rev">$1,080</div>
+              </div>
+              <div class="top-dog-row">
+                <div class="top-dog-rank">2</div>
+                <div class="top-dog-name">🐕 Panda</div>
+                <div class="top-dog-visits">16 visits</div>
+                <div class="top-dog-rev">$960</div>
+              </div>
+              <div class="top-dog-row">
+                <div class="top-dog-rank">3</div>
+                <div class="top-dog-name">🐕‍🦺 Archie</div>
+                <div class="top-dog-visits">14 visits</div>
+                <div class="top-dog-rev">$840</div>
+              </div>
+              <div class="top-dog-row">
+                <div class="top-dog-rank">4</div>
+                <div class="top-dog-name">🐶 Alfie</div>
+                <div class="top-dog-visits">12 visits</div>
+                <div class="top-dog-rev">$720</div>
+              </div>
+              <div class="top-dog-row">
+                <div class="top-dog-rank">5</div>
+                <div class="top-dog-name">🐩 Penny</div>
+                <div class="top-dog-visits">11 visits</div>
+                <div class="top-dog-rev">$660</div>
+              </div>
+            </div>
+
+            <!-- CAPACITY HEATMAP -->
+            <div class="chart-card" style="margin-top:10px;margin-bottom:20px;">
+              <div class="chart-title">Busiest days of week</div>
+              <div class="chart-sub">Avg check-ins by weekday · May</div>
+              <div class="bar-chart" style="height:60px;margin-top:8px">
+                <div class="bar-col">
+                  <div class="bar-fill bar-sage-light" style="height:65%"></div>
+                  <div class="bar-label">Mon</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill bar-sage" style="height:78%"></div>
+                  <div class="bar-label">Tue</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill bar-current" style="height:100%"></div>
+                  <div class="bar-label">Wed</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill bar-sage" style="height:88%"></div>
+                  <div class="bar-label">Thu</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill bar-sage-light" style="height:55%"></div>
+                  <div class="bar-label">Fri</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="admin-bottom-nav">
+          <button class="nav-btn active" onclick="adminToast('📊 Overview')"><div class="nav-icon">📊</div><div class="nav-label-text">Overview</div></button>
+          <button class="nav-btn" onclick="showStaff('s-payments');switchRole('staff')"><div class="nav-icon">💳</div><div class="nav-label-text">Invoices</div></button>
+          <button class="nav-btn" onclick="showStaff('s-services');switchRole('staff')"><div class="nav-icon">⚙️</div><div class="nav-label-text">Services</div></button>
+          <button class="nav-btn" onclick="showStaff('s-team');switchRole('staff')"><div class="nav-icon">👥</div><div class="nav-label-text">Team</div></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STAFF NAV ──────────────────────────────────────
+function showStaff(id) {
+  document.querySelectorAll('#staff-device .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // update nav active states
+  document.querySelectorAll('#staff-device .nav-btn').forEach(b => b.classList.remove('active'));
+  const map = { 's-dashboard': 0, 's-checkin': 1, 's-bookings': 2, 's-alerts': 3, 's-services': 4, 's-team': 4, 's-payments': -1 };
+  const navBtns = document.querySelectorAll('#staff-device .bottom-nav .nav-btn');
+  if (map[id] !== undefined && navBtns[map[id]]) navBtns[map[id]].classList.add('active');
+}
+
+// ── OWNER NAV ──────────────────────────────────────
+function showOwner(id) {
+  document.querySelectorAll('#owner-device .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#owner-device .nav-btn').forEach(b => b.classList.remove('active'));
+  const map = { 'o-home': 0, 'o-book': 1, 'o-confirm': 1, 'o-dogs': 2, 'o-notifs': 3 };
+  const navBtns = document.querySelectorAll('#owner-device .bottom-nav .nav-btn');
+  if (map[id] !== undefined && navBtns[map[id]]) navBtns[map[id]].classList.add('active');
+}
+
+// ── CALENDARS ──────────────────────────────────────
+function buildCal(elId, todayD, fullDays, busyDays, selectedD) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = '';
+  const offsets = [3]; // May 1 = Thursday → offset 4 (0=Sun)
+  // May 1 2025 = Thursday = 4
+  const offset = 4;
+  for (let i = 0; i < offset; i++) {
+    const c = document.createElement('div');
+    c.className = 'cal-cell other';
+    c.textContent = 30 - offset + 1 + i;
+    el.appendChild(c);
+  }
+  for (let d = 1; d <= 31; d++) {
+    const c = document.createElement('div');
+    const isToday = d === todayD;
+    const isFull = fullDays.includes(d);
+    const isBusy = busyDays.includes(d);
+    const isSel = d === selectedD;
+    const isWeekend = (d + offset - 1) % 7 === 0 || (d + offset - 1) % 7 === 6;
+    c.className = 'cal-cell' + (isToday ? ' today' : '') + (isFull ? ' full' : '') + (isSel && !isToday ? ' selected' : '');
+    c.style.opacity = isWeekend ? '0.35' : '1';
+    c.innerHTML = `<span>${d}</span>${(isBusy || isFull) ? '<div class="cal-dot"></div>' : ''}`;
+    c.onclick = () => { if (!isWeekend && !isFull) showOwnerToast(`📅 May ${d} — ${isFull ? 'Full' : 'Spots available'}!`); };
+    el.appendChild(c);
+  }
+}
+
+buildCal('staff-cal', 23, [10, 17, 30], [7,8,9,14,15,16,21,22,23,28,29], 23);
+buildCal('owner-cal', 23, [10, 17, 30], [7,8,9,14,15,16,21,22,23,28,29], 27);
+
+// ── CHECK-IN TOGGLE ────────────────────────────────
+let ciCount = 14;
+function toggleCheckin(row, name) {
+  const status = row.dataset.status;
+  const btn = row.querySelector('.roster-action');
+  if (status === 'pending') {
+    row.dataset.status = 'in';
+    btn.className = 'roster-action action-checkout';
+    btn.textContent = 'Check out';
+    ciCount++;
+    showStaffToast(`✅ ${name} checked in!`);
+  } else if (status === 'in') {
+    row.dataset.status = 'out';
+    btn.className = 'roster-action action-done';
+    btn.textContent = 'Checked out';
+    ciCount--;
+    showStaffToast(`👋 ${name} checked out!`);
+  } else {
+    row.dataset.status = 'in';
+    btn.className = 'roster-action action-checkout';
+    btn.textContent = 'Check out';
+    ciCount++;
+    showStaffToast(`✅ ${name} checked back in!`);
+  }
+  const el = document.getElementById('ci-count');
+  if (el) el.textContent = ciCount;
+}
+
+// ── PROFILES ───────────────────────────────────────
+const profiles = {
+  chai: {
+    emoji: '🦊', name: 'Chai', breed: 'Australian Shepherd', age: '7 months', weight: '28 lbs',
+    owner: 'S. family', notes: 'Very energetic and playful. Usually eats lunch at 1:30.',
+    vax: [{n:'Rabies',e:'Dec 2025',ok:true},{n:'Bordetella',e:'Aug 2025',ok:true},{n:'DHPP',e:'Jun 2025',ok:true}]
+  },
+  panda: {
+    emoji: '🐕', name: 'Panda', breed: 'Golden Retriever', age: '2 years', weight: '65 lbs',
+    owner: 'Park family', notes: 'Very friendly. Loves the pool. Gets lonely if isolated.',
+    vax: [{n:'Rabies',e:'Jan 2026',ok:true},{n:'Bordetella',e:'Sep 2025',ok:true},{n:'DHPP',e:'Mar 2026',ok:true}]
+  },
+  alfie: {
+    emoji: '🐶', name: 'Alfie', breed: 'Labrador', age: '1 year', weight: '70 lbs',
+    owner: 'Wilson family', notes: 'Still in puppy training. High energy. Needs extra attention.',
+    vax: [{n:'Rabies',e:'Feb 2026',ok:true},{n:'Bordetella',e:'Oct 2025',ok:true},{n:'DHPP',e:'Apr 2026',ok:true}]
+  },
+  apollo: {
+    emoji: '🐾', name: 'Apollo', breed: 'French Bulldog', age: '4 years', weight: '28 lbs',
+    owner: 'Davis family', notes: 'Needs extra water breaks. Overheats easily.',
+    vax: [{n:'Rabies',e:'Oct 2025',ok:true},{n:'Bordetella',e:'Jul 2025',ok:false},{n:'DHPP',e:'Nov 2025',ok:true}]
+  },
+  penny: {
+    emoji: '🐩', name: 'Penny', breed: 'Poodle Mix', age: '3 years', weight: '18 lbs',
+    owner: 'Johnson family', notes: 'Anxiety around loud noises. Keep away from speakers.',
+    vax: [{n:'Rabies',e:'Aug 2025',ok:true},{n:'Bordetella',e:'Dec 2025',ok:true},{n:'DHPP',e:'Aug 2025',ok:true}]
+  },
+  mickey: {
+    emoji: '🐕', name: 'Mickey', breed: 'Goldendoodle', age: '1 year', weight: '45 lbs',
+    owner: 'S. family', notes: 'Very playful, loves other dogs.',
+    vax: [{n:'Rabies',e:'May 2025',ok:false},{n:'Bordetella',e:'Jun 2025',ok:false},{n:'DHPP',e:'May 2025',ok:false}]
+  }
+};
+
+const packages = {
+  chai:   { total: 10, used: 3 },
+  panda: { total: 10, used: 8 },
+  alfie:  { total: 10, used: 5 },
+  apollo:    { total: 10, used: 6 },
+  penny:   { total: 10, used: 4 },
+  mickey:    { total: 10, used: 1 },
+};
+
+function pkgHTML(key) {
+  const pkg = packages[key];
+  if (!pkg) return '';
+  const remaining = pkg.total - pkg.used;
+  const pct = Math.round((pkg.used / pkg.total) * 100);
+  const fillClass = remaining <= 2 ? 'pkg-fill-critical' : remaining <= 4 ? 'pkg-fill-warn' : 'pkg-fill-ok';
+  const pillClass = remaining <= 2 ? 'pill-red' : remaining <= 4 ? 'pill-amber' : 'pill-green';
+  const pillText = remaining <= 2 ? `⚠ ${remaining} left!` : remaining <= 4 ? `${remaining} remaining` : `${remaining} remaining`;
+  return `
+    <div class="info-block">
+      <div class="info-block-title">📦 Daycare package</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:13px;color:var(--bark2)">10-session package</span>
+        <span class="stat-pill ${pillClass}">${pillText}</span>
+      </div>
+      <div class="pkg-bar-wrap" style="margin-top:0">
+        <div class="pkg-bar-row"><span>${pkg.used} sessions used</span><span>${remaining} of ${pkg.total} remaining</span></div>
+        <div class="pkg-bar-track"><div class="pkg-bar-fill ${fillClass}" style="width:${pct}%"></div></div>
+      </div>
+      ${remaining <= 4 ? `<button class="btn btn-sm" style="background:var(--sage);color:#fff;width:100%;margin-top:10px" onclick="showStaffToast('📦 Renewal offer sent!')">Offer package renewal</button>` : ''}
+    </div>
+  `;
+}
+
+function profileHTML(p, isOwner, key) {
+  return `
+    <div class="pet-hero-card">
+      <div class="pet-hero-emoji">${p.emoji}</div>
+      <div>
+        <div class="pet-hero-name">${p.name}</div>
+        <div class="pet-hero-sub">${p.breed} · ${p.age} · ${p.weight}</div>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-block-title">Details</div>
+      <div class="info-row-item"><span class="info-key">Owner</span><span class="info-val">${p.owner}</span></div>
+      <div class="info-row-item"><span class="info-key">Weight</span><span class="info-val">${p.weight}</span></div>
+      <div class="info-row-item" style="border:none"><span class="info-key">Staff notes</span></div>
+      <div style="background:var(--warm);border-radius:8px;padding:10px;font-size:13px;color:var(--bark2);margin-top:4px">${p.notes}</div>
+    </div>
+    <div class="info-block">
+      <div class="info-block-title">Vaccinations</div>
+      ${p.vax.map(v => `
+        <div class="vax-row">
+          <div><div class="vax-name">${v.n}</div><div class="vax-exp">Expires ${v.e}</div></div>
+          <span class="stat-pill ${v.ok ? 'pill-green' : 'pill-amber'}">${v.ok ? '✓ Current' : '⚠ Expiring'}</span>
+        </div>
+      `).join('')}
+    </div>
+    ${key ? pkgHTML(key) : ''}
+    ${!isOwner ? `<button class="btn btn-primary btn-full" style="margin-bottom:10px" onclick="showStaffToast('📋 Report card sent!')">Send report card</button>` : ''}
+    ${!isOwner ? `<button class="btn btn-secondary btn-full" onclick="showStaffToast('💳 Invoice created for ${p.owner}!')">Create invoice</button>` : ''}
+  `;
+}
+
+function openStaffPanel(key) {
+  const p = profiles[key];
+  if (!p) return;
+  document.getElementById('sp-title').textContent = p.name + ' ' + p.emoji;
+  document.getElementById('sp-body').innerHTML = profileHTML(p, false, key);
+  document.getElementById('staff-panel').classList.add('open');
+}
+
+function closeStaffPanel() {
+  document.getElementById('staff-panel').classList.remove('open');
+}
+
+function openOwnerPanel(key) {
+  const p = profiles[key];
+  if (!p) return;
+  document.getElementById('op-title').textContent = p.name + ' ' + p.emoji;
+  document.getElementById('op-body').innerHTML = profileHTML(p, true, key);
+  document.getElementById('owner-panel').classList.add('open');
+}
+
+function closeOwnerPanel() {
+  document.getElementById('owner-panel').classList.remove('open');
+}
+
+// ── BOOKING FLOW ───────────────────────────────────
+function selectService(el) {
+  document.querySelectorAll('#owner-device .service-option').forEach(s => {
+    s.classList.remove('selected');
+    s.querySelector('.service-check').style.opacity = '0';
+  });
+  el.classList.add('selected');
+  el.querySelector('.service-check').style.opacity = '1';
+}
+
+function bookingSuccess() {
+  document.getElementById('o-success-panel').classList.add('open');
+}
+
+function closeSuccess() {
+  document.getElementById('o-success-panel').classList.remove('open');
+  showOwner('o-home');
+}
+
+// ── CAPACITY STEPPER ───────────────────────────────
+let capVal = 20;
+function stepCap(dir) {
+  capVal = Math.max(5, Math.min(50, capVal + dir));
+  const el = document.getElementById('cap-val');
+  if (el) el.textContent = capVal;
+  showStaffToast('✓ Capacity set to ' + capVal + ' dogs');
+}
+
+// ── EMAIL PILL ANIMATION ───────────────────────────
+function sendEmailAnim(btn, msg) {
+  btn.textContent = '✓ Sent!';
+  btn.style.background = 'var(--sage)';
+  btn.style.opacity = '0.7';
+  btn.style.pointerEvents = 'none';
+  showStaffToast(msg);
+}
+
+// ── TOASTS ─────────────────────────────────────────
+let stt, ott;
+function showStaffToast(msg) {
+  const t = document.getElementById('staff-toast');
+  document.getElementById('st-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(stt);
+  stt = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function showOwnerToast(msg) {
+  const t = document.getElementById('owner-toast');
+  document.getElementById('ot-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(ott);
+  ott = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ── ROLE SWITCHER ───────────────────────────────────
+function switchRole(role) {
+  const cols = { staff: 'col-staff', owner: 'col-owner', admin: 'col-admin' };
+  const btns = { staff: 'btn-staff', owner: 'btn-owner', admin: 'btn-admin' };
+  Object.keys(cols).forEach(r => {
+    const col = document.getElementById(cols[r]);
+    const btn = document.getElementById(btns[r]);
+    if (col) col.classList.toggle('visible', r === role);
+    if (btn) btn.classList.toggle('active', r === role);
+  });
+}
+
+// ── ADMIN TAB SWITCHER ──────────────────────────────
+function switchAdminTab(tab, el) {
+  ['overview','revenue','dogs'].forEach(t => {
+    const el2 = document.getElementById('a-tab-' + t);
+    if (el2) el2.style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+// ── ADMIN TOAST ─────────────────────────────────────
+let att;
+function adminToast(msg) {
+  showStaffToast(msg);
+}
+</script>
+</body>
+</html>
